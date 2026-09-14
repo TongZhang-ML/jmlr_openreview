@@ -76,6 +76,18 @@ def test_first_submission_uses_submission_month_as_revised_month():
     assert fields["camera_ready_publication_id"] == "26-23456"
 
 
+def test_previous_link_with_reordered_query_preserves_original_submission_date():
+    original = note("original", 17, millis(2024, 5, 2))
+    current = note("current", 18, millis(2026, 3, 9))
+    current.content["previous_JMLR_submission_url"] = {
+        "value": "https://openreview.net/forum?noteId=reply&id=original"
+    }
+    decision = SimpleNamespace(tcdate=millis(2026, 8, 15))
+    client = SimpleNamespace(get_note=lambda note_id: {"original": original}[note_id])
+    result = get_jmlr_submission_dates(client, SimpleNamespace(short_name="JMLR"), current, decision)
+    assert result["submitted"] == "5/24"
+
+
 def test_dates_use_oldest_link_current_round_and_final_acceptance():
     original = note("original", 1, millis(2023, 2, 1))
     middle = note("middle", 2, millis(2024, 6, 2), previous="original")

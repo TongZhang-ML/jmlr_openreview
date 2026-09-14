@@ -64,6 +64,12 @@ class RecordingClient:
         )
 
 
+def test_routine_eic_submission_and_decision_fyi_optouts_stay_off():
+    settings = json.loads((SITE_CONFIG / "openreview.json").read_text())["defaults"]["request_form"]
+    assert settings.get("eic_submission_notification", False) is False
+    assert settings.get("eic_decision_notification", False) is False
+
+
 def run_comment(monkeypatch, *, readers=ALL_READERS, sender="~Author1",
                 signature=AUTHORS, action="posted", nonreaders=None):
     note = SimpleNamespace(
@@ -115,6 +121,7 @@ def test_official_comment_is_documented_with_only_a_notification_process_hook():
     source = PROCESS.read_text()
     assert "JournalRequest.get_journal" in source
     assert "journal.notify_readers(" in source
+    assert "notify_eics=False" in source
     assert "client.post_message" not in source
     assert "EMAIL_TEMPLATE_JSON" not in source
     assert not list((SITE_CONFIG / "email_templates/official_comment").glob("*.txt"))
@@ -134,7 +141,7 @@ def test_native_confirmation_sender_exclusion_and_comment_lifecycle(
         assert client.messages == []
         return
     confirmation = action == "posted" and signature != EICS
-    assert len(client.messages) == 4 + int(confirmation)
+    assert len(client.messages) == 3 + int(confirmation)
     if confirmation:
         message = client.messages[0]
         assert message["recipients"] == [sender]
@@ -142,7 +149,7 @@ def test_native_confirmation_sender_exclusion_and_comment_lifecycle(
         assert "ignoreRecipients" not in message
     reader_messages = client.messages[int(confirmation):]
     assert [item["recipients"] for item in reader_messages] == [
-        [AUTHORS], [REVIEWERS], [AES], [EICS],
+        [AUTHORS], [REVIEWERS], [AES],
     ]
     for message in reader_messages:
         assert message["ignoreRecipients"] == [sender]
@@ -158,12 +165,13 @@ def test_native_confirmation_sender_exclusion_and_comment_lifecycle(
 
 
 @pytest.mark.parametrize("readers,expected_groups", [
-    ([EICS, AES, AUTHORS], [AUTHORS, AES, EICS]),
+    ([EICS, AES, AUTHORS], [AUTHORS, AES]),
     ([EICS, AES], [AES, EICS]),
-    ([EICS, AES, ANON_REVIEWER], [ANON_REVIEWER, AES, EICS]),
+    ([EICS, AES, ANON_REVIEWER], [ANON_REVIEWER, AES]),
     ([EICS, REVIEWERS], [REVIEWERS, EICS]),
     ([AUTHORS, AES], [AUTHORS, AES]),  # notify_eics does not grant EIC access.
-    ([EICS], [EICS]),
+    ([EICS], []),
+    ([EICS, AUTHORS], [AUTHORS, EICS]),  # Native private-to-EIC route.
 ])
 def test_native_notifier_respects_selected_groups_and_anonymous_reviewers(
     monkeypatch, readers, expected_groups,
@@ -172,7 +180,8 @@ def test_native_notifier_respects_selected_groups_and_anonymous_reviewers(
     assert [message["recipients"] for message in client.messages] == [
         [group] for group in expected_groups
     ]
-    allowed = client.expand(readers) - {"~Author1"}
+    assert client.note.readers == readers  # Notification policy never rewrites access.
+    allowed = client.expand(expected_groups) - {"~Author1"}
     delivered = set().union(*(client.deliveries(message) for message in client.messages))
     assert delivered == allowed
     assert not delivered & {"~UnrelatedAE1", "~ProductionEditor1", "~UnrelatedUser1"}

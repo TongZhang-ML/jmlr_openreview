@@ -1,55 +1,26 @@
 # Reviewers
 
-## Your Work
+Use the native Reviewer Console to find assignments, set availability, and submit
+reviews. Open papers from your reviewer role context.
 
-- Review assigned JMLR papers.
-- Keep your assignment availability current.
-- Submit the complete review from the paper's Review form.
-- Use paper-specific contact with the Action Editor when review-stage questions arise.
+Complete the JMLR review questions. The review form has no recommendation field
+or review-file upload; editorial outcomes belong to the AE's Decision action.
 
-## Where To Go
+Assignment limits, pending-review rules, external invitations,
+identity visibility, and review release follow Journal's rules.
+Use a restricted Official Comment to contact the handling editor.
 
-Use the Reviewer Console for pending reviews, assigned papers, availability, and expertise. Open papers from that console to stay in reviewer role context.
+## Reviewer onboarding
 
-## Main Actions
+The one-time responsibility acknowledgement uses JMLR guidance:
 
-| Action | When to use it |
-|---|---|
-| Submit Review | Complete the contribution summary, strengths and weaknesses, requested changes, broader-impact concerns, claims-and-evidence assessment, and audience assessment. |
-| Edit/Read Review | Reopen your submitted review when the paper state allows it. |
-| Official Comment | Ask the handling editor a restricted paper-specific question by selecting the paper Action Editors and leaving Authors and peer Reviewers unselected. |
-| Assignment Availability | Pause or resume new reviewer assignments. |
-| Max Active Reviews | Set the native browser capacity for active assignments. This is separate from the backend rule that ordinarily permits only one review awaiting submission at a time. |
-| Top Reviewer Listing | Choose whether to be listed on the website if you qualify for Top Reviewer recognition. |
+| Topic | Acknowledgement |
+| --- | --- |
+| Assignments | Promptly tell the handling AE about conflicts or inability to complete an assigned review. |
+| Timing | Follow the deadline on the assignment and respond to the AE. |
+| Prior publication | Substantive conference or workshop extensions may be considered with disclosure and an explanation of the differences. |
+| Evaluation | Assess correctness, clarity, significance, and relation to prior work under the JMLR reviewer guidelines. |
+| Identity | Authors are visible to reviewers; reviewer and AE identities follow configured anonymity and paper permissions. |
 
-## Notes
-
-The current review form has no recommendation field and no review-file upload.
-Editorial outcomes belong to the later Decision action.
-
-Ordinarily, you receive only one assigned review awaiting submission at a time.
-Once you submit it, it no longer counts as pending and you may receive another
-ordinary assignment, even if the first paper remains under review.
-
-The backend recognizes prior-reviewer history for the immediately previous
-round of a linked resubmission. If you have a pending review but your active
-assignments remain below `Custom Max Papers`, the Action Editor can find you by
-search and that prior history may allow the assignment. At the native custom
-maximum, Assign is disabled. If you explicitly accept a paper-specific
-external-reviewer invitation, its separate acceptance path may also assign that
-paper while another review is pending. Neither path is automatic. The
-prior-reviewer path still requires current JMLR Reviewer membership; the exact
-external invitation supplies eligibility for its accepting profile without
-base Reviewer membership. Availability, conflicts, duplicate assignment, and
-paper state remain checked.
-
-Authors can read each submitted review immediately, while peer reviewers see it
-after the configured review-release threshold. Review content remains anonymous
-to authors and peer reviewers.
-
-If you also hold another JMLR role, enter papers from the Reviewer Console when acting as reviewer. The reviewer page should not offer AE, EIC, production-editor, or author signatures.
-
-Top Reviewer listing is website recognition only. Choosing the opt-out setting does not affect review assignments, availability, load, conflicts, or reviewer permissions.
-
-Reviewer recruitment is described in
-[Role Recruitment](../workflow/role-recruitment.md).
+See [Review](../workflow/actions/review.md) and
+[Reviewer assignment](../workflow/actions/reviewer-assignment.md).

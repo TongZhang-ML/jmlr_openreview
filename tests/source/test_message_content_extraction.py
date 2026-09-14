@@ -23,6 +23,13 @@ OWNERS = {
     },
 }
 
+CONFIGURED_OWNERS = {
+    "python_scripts/invitations/venue/annual_eic_archive_reminder.py": (
+        "invitations/venue/annual_eic_archive_reminder/invitation/invitation.json",
+        {"eic/annual_assignment_refresh_subject.txt", "eic/annual_assignment_refresh.txt"},
+    ),
+}
+
 
 def render_embedded_callback(relative: str) -> str:
     source = (SITE / relative).read_text(encoding="utf-8")
@@ -41,7 +48,7 @@ def test_every_jmlr_post_message_owner_embeds_external_subject_and_body_content(
         for path in SITE.rglob("*.py")
         if "client.post_message" in path.read_text(encoding="utf-8")
     }
-    assert discovered == set(OWNERS)
+    assert discovered == set(OWNERS) | set(CONFIGURED_OWNERS)
     for owner, templates in OWNERS.items():
         source = (SITE / owner).read_text(encoding="utf-8")
         for template in templates:
@@ -49,6 +56,11 @@ def test_every_jmlr_post_message_owner_embeds_external_subject_and_body_content(
         rendered = render_embedded_callback(owner)
         assert "{{EMAIL_TEMPLATE_JSON:" not in rendered
         compile(rendered, owner, "exec")
+    for owner, (definition, templates) in CONFIGURED_OWNERS.items():
+        source = (SITE / definition).read_text(encoding="utf-8")
+        for template in templates:
+            assert f"{{{{EMAIL_TEMPLATE_JSON:{template}}}}}" in source
+        compile((SITE / owner).read_text(), owner, "exec")
 
 
 def test_notification_callbacks_keep_user_facing_prose_out_of_executable_source():
@@ -248,21 +260,3 @@ def test_shared_camera_ready_reminder_preserves_both_recipient_contracts():
     with pytest.raises(UnsupportedReminder, match="Unsupported camera-ready"):
         process(UntouchedClient(), unsupported)
     assert accesses == []
-
-
-def test_standalone_assignment_overview_failure_copy_is_an_external_asset():
-    source = (SITE / "global_settings/jmlr_eic_compatibility_landing.js").read_text(
-        encoding="utf-8"
-    )
-    relative = "eic/assignment_overview_load_failure.html"
-    assert f"{{{{MESSAGE_TEMPLATE_JSON:{relative}}}}}" in source
-    content = (SITE / "message_templates" / relative).read_text(encoding="utf-8")
-    assert content == (
-        '<div class="container"><p class="alert alert-warning">The assignment overview '
-        "could not be loaded. Reload this page or use the direct assignment links.</p></div>\n"
-    )
-    rendered = source.replace(
-        f'"{{{{MESSAGE_TEMPLATE_JSON:{relative}}}}}"', json.dumps(content)
-    )
-    assert "{{MESSAGE_TEMPLATE_JSON:" not in rendered
-    assert json.dumps(content) in rendered

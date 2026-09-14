@@ -72,11 +72,11 @@ def test_waiter_has_bounded_generic_timeout(monkeypatch):
 
 def test_accepted_callback_repairs_native_invitation_creates_metadata_then_grants_access():
     source = SOURCE.read_text(encoding="utf-8")
-    assert "remove_resubmission_revision_fields(" in source
+    assert "remove_resubmission_revision_fields(" not in source
     assert "grant_production_editor_final_file_access" in source
     assert "post_note_edit(" in PE_FILES.read_text(encoding="utf-8")
     assert "Publication_Status" not in source
-    assert "Publication_State" in source
+    assert "Publication_State" not in source
     assert "Publication_Metadata" in source
     assert "get_jmlr_publication_metadata" in source
     assert "publication_handoff" not in source
@@ -106,6 +106,7 @@ class FakeClient:
             tcdate=1_700_000_000_000,
             content={
                 "title": {"value": "A paper"}, "abstract": {"value": "Abstract"},
+                "venueid": {"value": "JMLR"},
                 "authors": {"value": ["Author"]}, "authorids": {"value": ["~Author1"]},
                 "pdf": {"value": "/pdf"},
                 "supplementary_material": {"value": "/supplement"},
@@ -170,12 +171,10 @@ def load_accepted_process(client):
         PE_FILES.read_text(encoding="utf-8"),
     ).replace(
         "# {{PYTHON_SCRIPT_FILE:invitations/venue/native_setup_wait.py}}", ""
-    ).replace(
-        "# {{PYTHON_SCRIPT_FILE:invitations/venue/revision_fields.py}}",
-        (HELPER.parent / "revision_fields.py").read_text(encoding="utf-8"),
     )
     journal = Record(
-        venue_id="JMLR", short_name="JMLR", contact_info="contact@example.com",
+        venue_id="JMLR",
+        accepted_venue_id="JMLR", short_name="JMLR", contact_info="contact@example.com",
         get_accepted_id=lambda: "JMLR/-/Accepted",
         get_eic_revision_id=lambda number: f"JMLR/Paper{number}/-/EIC_Revision",
         get_meta_invitation_id=lambda: "JMLR/-/Edit",
@@ -211,14 +210,6 @@ def run_accepted(client, *, edit_id="accepted-1"):
     return eic_revision
 
 
-def test_nonfirst_accepted_edit_has_no_orchestration_side_effects():
-    client = FakeClient()
-    run_accepted(client, edit_id="accepted-2")
-    assert client.invitation_posts == []
-    assert client.note_posts == []
-    assert client.messages == []
-    assert client.edges == []
-
 
 def test_invalid_eic_file_readers_abort_before_invitation_write_and_handoff():
     client = FakeClient()
@@ -232,19 +223,20 @@ def test_invalid_eic_file_readers_abort_before_invitation_write_and_handoff():
     assert "track_id" in revision.edit["note"]["content"]
 
 
-def test_fresh_acceptance_creates_metadata_and_exactly_one_ready_state():
+def test_fresh_acceptance_creates_metadata_without_a_publication_state():
     client = FakeClient()
     eic_revision = run_accepted(client)
 
-    assert "track_id" not in eic_revision.edit["note"]["content"]
-    assert "previous_JMLR_submission_url" not in eic_revision.edit["note"]["content"]
+    assert "track_id" in eic_revision.edit["note"]["content"]
+    assert "previous_JMLR_submission_url" in eic_revision.edit["note"]["content"]
     assert len(client.invitation_posts) == 1  # retained native EIC Revision update
     for key in ("pdf", "supplementary_material"):
         assert client.invitation_posts[0].edit["note"]["content"][key]["readers"] == [
-            "JMLR", "JMLR/Paper7/Authors", "JMLR/Production_Editors",
+            "JMLR", "JMLR/Paper7/Authors", "JMLR/Editors_In_Chief",
+            "JMLR/Paper7/Action_Editors", "JMLR/Production_Editors",
         ]
     assert len(client.access_grants) == 1
-    assert len(client.edges) == 2
+    assert len(client.edges) == 1
     edge = client.edges[0]
     assert edge.invitation == "JMLR/-/Publication_Metadata"
     assert edge.head == "forum-7" and edge.tail == "JMLR"
@@ -252,11 +244,6 @@ def test_fresh_acceptance_creates_metadata_and_exactly_one_ready_state():
     assert edge.writers == ["JMLR"]
     assert '"id":"24-00007"' in edge.label
     assert '"public_urls":{"abstract":"https://www.jmlr.org/papers/v25/24-00007.html"}' in edge.label
-    state = client.edges[1]
-    assert state.invitation == "JMLR/-/Publication_State"
-    assert state.head == "forum-7" and state.tail == "JMLR"
-    assert state.label == "Ready"
-    assert state.signatures == ["JMLR"]
     assert all(getattr(note, "forum", None) is None for note in client.note_posts)
     assert client.messages == []
 
@@ -268,33 +255,5 @@ def test_retry_reapplies_only_idempotent_native_repair_and_access_grant():
     assert len(client.invitation_posts) == 2
     assert len(client.note_posts) == 2
     assert len(client.access_grants) == 2
-    assert len(client.edges) == 2
-    assert [edge.label for edge in client.edges if edge.invitation.endswith("Publication_State")] == ["Ready"]
+    assert len(client.edges) == 1
     assert len(client.messages) == 0
-
-
-def test_concurrent_ready_creation_converges_after_ambiguous_write_error():
-    class RacingClient(FakeClient):
-        def post_edge(self, edge):
-            posted = super().post_edge(edge)
-            if edge.invitation.endswith("Publication_State"):
-                raise RuntimeError("ambiguous transport result")
-            return posted
-
-    client = RacingClient()
-    run_accepted(client)
-    states = [edge for edge in client.edges if edge.invitation.endswith("Publication_State")]
-    assert len(states) == 1 and states[0].label == "Ready"
-
-
-def test_ready_creation_rejects_nonexact_readback():
-    class WrongReadbackClient(FakeClient):
-        def post_edge(self, edge):
-            posted = super().post_edge(edge)
-            if edge.invitation.endswith("Publication_State"):
-                edge.id = "different-readback-id"
-                return Record(id="posted-id")
-            return posted
-
-    with pytest.raises(RuntimeError, match="exact readback"):
-        run_accepted(WrongReadbackClient())

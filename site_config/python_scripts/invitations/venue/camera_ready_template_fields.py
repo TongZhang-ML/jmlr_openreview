@@ -1,4 +1,5 @@
 import datetime
+from urllib.parse import parse_qs, urlparse
 
 
 def _camera_ready_content_value(note, field_name, default=None):
@@ -25,9 +26,11 @@ def get_jmlr_submission_dates(client, journal, submission, accepted_decision):
 
     while True:
         previous_url = _camera_ready_content_value(current, previous_field)
-        if not previous_url or 'forum?id=' not in previous_url:
+        if not previous_url:
             break
-        previous_id = previous_url.split('forum?id=', 1)[1].split('&', 1)[0]
+        # Match native Journal URL parsing, including copied noteId suffixes
+        # and query parameters before id.
+        previous_id = parse_qs(urlparse(previous_url).query).get('id', [None])[0]
         if not previous_id or previous_id in seen:
             break
         try:

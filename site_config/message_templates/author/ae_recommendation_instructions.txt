@@ -1,0 +1,1 @@
+You may optionally recommend up to three Action Editors. You may leave this empty or suggest fewer than three. Suggestions do not delay AE assignment. Affinity rankings and recorded conflicts may appear after score processing finishes; assignment still uses the journal's availability and conflict checks.

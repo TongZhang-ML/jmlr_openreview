@@ -10,7 +10,7 @@ To resubmit, open the JMLR homepage and start a New Submission:
 
 {homepage_url}
 
-The inherited track is {track_name}. Select "Previous track" and paste the exact previous-paper link shown above into the "Previous JMLR submission URL" field. This connects the revision to the previous paper, preserves that track, and returns it to the previous Action Editor when possible. Please address the requested changes described in the Action Editor's decision comments.
+Select the appropriate Track and paste the previous-paper link shown above into the "Previous JMLR submission URL" field. This connects the new submission to the previous paper so its assigned Action Editor can read the previous manuscript, reviews, and decision. Please address the requested changes described in the Action Editor's decision comments.
 
 For more details and guidelines on the {short_name} review process, visit {website}.
 

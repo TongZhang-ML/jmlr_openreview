@@ -15,6 +15,7 @@ the configuration guides and checks.
 - [OpenReview model](workflow/openreview-model.md)
 - [Contributing](workflow/contributing.md)
 - [Checks](workflow/checks.md)
+- [Paper operations: screening, desk rejection, matching, production, and archiving](workflow/operations.md)
 - [Action inventory](workflow/action-inventory.md)
 - [Paper page role/stage matrix](workflow/paper-page-role-stage-matrix.md)
 
@@ -32,7 +33,7 @@ the configuration guides and checks.
 - [Reviewer rating](workflow/actions/reviewer-rating.md)
 - [Camera-ready revision](workflow/actions/camera-ready-revision.md)
 - [Publication](workflow/actions/publication.md)
-- [Production Editor console downloads](workflow/actions/publication-controls.md)
+- [Production downloads](workflow/actions/publication-controls.md)
 - [Accepted-paper retraction](workflow/actions/retraction.md)
 
 ## Console Details
@@ -41,7 +42,7 @@ the configuration guides and checks.
 - [Reviewer console](workflow/consoles/reviewer.md)
 - [Action Editor console](workflow/consoles/action-editor.md)
 - [Editor-in-Chief console](workflow/consoles/editor-in-chief.md)
-- [Production Editor console](workflow/consoles/production-editor.md)
+- [Production Editor entry point](workflow/consoles/production-editor.md)
 
 ## Roles
 

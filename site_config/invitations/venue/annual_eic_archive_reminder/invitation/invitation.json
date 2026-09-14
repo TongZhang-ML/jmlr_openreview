@@ -1,0 +1,20 @@
+{
+  "id": "JMLR/-/Annual_EIC_Archive_Reminder",
+  "readers": ["JMLR/Editors_In_Chief"],
+  "writers": ["JMLR"],
+  "signatures": ["JMLR"],
+  "invitees": ["JMLR"],
+  "content": {
+    "enabled": {"value": true},
+    "subject": {
+      "value": "{{EMAIL_TEMPLATE_JSON:eic/annual_assignment_refresh_subject.txt}}"
+    },
+    "message": {
+      "value": "{{EMAIL_TEMPLATE_JSON:eic/annual_assignment_refresh.txt}}"
+    }
+  },
+  "dateprocesses": [{
+    "cron": "0 9 1 1 *",
+    "script": "{{PYTHON_SCRIPT_JSON:invitations/venue/annual_eic_archive_reminder.py}}"
+  }]
+}

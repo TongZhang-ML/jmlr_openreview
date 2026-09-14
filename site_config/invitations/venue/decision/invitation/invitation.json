@@ -1,5 +1,8 @@
 {
   "content": {
+    "preprocess_script": {
+      "value": "{{PYTHON_SCRIPT_JSON:invitations/venue/decision/preprocess.py}}"
+    },
     "process_script": {
       "value": "{{PYTHON_SCRIPT_JSON:invitations/venue/decision/process.py}}"
     }

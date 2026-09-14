@@ -1,14 +1,14 @@
 # JMLR Style References
 
 The official [JMLR Author Guidelines](https://www.jmlr.org/format/authors-guide.html)
-own the general camera-ready preparation rules. The public
+describe the general camera-ready preparation rules. The public
 [`JmlrOrg/jmlr-style-file`](https://github.com/JmlrOrg/jmlr-style-file)
-repository owns the canonical LaTeX assets used by those rules.
+repository provides the canonical LaTeX files.
 
 `upstream/jmlr2e.sty` and `upstream/sample.tex` are downloaded from the public JMLR style-file repository and should be treated as upstream reference material.
 
-The local `jmlr_or.sty` and `sample_or.tex` files are synchronized test mirrors,
-not the publication owner. The canonical
+Use the canonical files linked below when preparing a manuscript. The local
+`jmlr_or.sty` and `sample_or.tex` copies are kept for testing. The canonical
 [`jmlr_or.sty`](https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/jmlr_or.sty)
 is the OpenReview-specific style file. It is based on
 `jmlr2e.sty`, removes the editor line, and adds the dates and publication id
@@ -19,5 +19,5 @@ The canonical
 [`sample_or.tex`](https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/sample_or.tex)
 is the OpenReview-specific sample. It uses `jmlr_or.sty`, the generated
 `\jmlropenreviewdates{...}` block, and normal `\title` and `\author` metadata.
-The paper's Camera Ready Revision form owns the exact paper-specific block and
+The paper's Camera Ready Revision form provides the exact paper-specific block and
 links authors to these canonical files.

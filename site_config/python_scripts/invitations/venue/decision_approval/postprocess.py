@@ -12,8 +12,6 @@ def process(client, edit, invitation):
         return
 
     decision = client.get_note(approval.replyto)
-    # Journal hands the approved decision to the whole board; keep it on this paper.
-    narrow_action_editor_readers(client, journal, client.get_note(decision.forum))
     recommendation = decision.content.get('recommendation', {}).get('value')
     if recommendation not in ('Accept as is', 'Accept with minor revision'):
         return
@@ -23,5 +21,3 @@ def process(client, edit, invitation):
 
 
 # {{PYTHON_SCRIPT_FILE:invitations/venue/post_acceptance/camera_ready_guidance.py}}
-
-# {{PYTHON_SCRIPT_FILE:invitations/venue/paper_scoped_action_editor_readers.py}}

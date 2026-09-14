@@ -1,5 +1,6 @@
 """Characterize review callback outcomes while native Journal owns the baseline."""
 
+import os
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -8,7 +9,8 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
-JOURNAL_ROOT = ROOT.parent / "journal"
+OPENREVIEW_PY = Path(os.environ.get("JMLR_OPENREVIEW_PY_ROOT", ROOT.parent / "openreview-py")).resolve()
+JOURNAL_ROOT = OPENREVIEW_PY / "openreview" / "journal"
 PROCESS = ROOT / "site_config/invitations/venue/review/content_process_functions/process.py"
 
 
@@ -191,7 +193,7 @@ def run_case(*, first_edit=True, deleted=False, review_count=1):
 def test_first_review_preserves_native_side_effects_and_opens_decision():
     journal, client, native_calls, narrow_calls = run_case()
     assert native_calls == [True]
-    assert len(narrow_calls) == 1
+    assert narrow_calls == []
     assert journal.notifications == 1
     assert client.posted_weights == []
     assert len(journal.invitation_builder.expired) == 1

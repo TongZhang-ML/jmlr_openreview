@@ -2,7 +2,14 @@ def process(client, edit, invitation):
     # JMLR delta: Journal has one reject email; JMLR has terminal/permitted outcomes.
     journal = openreview.journal.JournalRequest.get_journal(client, "{{PROD_JOURNAL_ID}}")
     submission = client.get_note(edit.note.id)
-    decision = latest_active_ae_decision(client, journal, submission)
+    decisions = client.get_notes(
+        invitation=journal.get_ae_decision_id(number=submission.number)
+    )
+    decision = max(
+        (item for item in decisions if not item.ddate),
+        key=lambda item: item.tmdate or item.tcdate or 0,
+        default=None,
+    )
     permitted = bool(
         decision
         and decision.content.get('resubmission_of_major_revision', {}).get('value')
@@ -26,13 +33,9 @@ def process(client, edit, invitation):
             submission_title=submission.content['title']['value'],
             paper_url=f'{{SITE_URL}}/forum?id={submission.id}',
             homepage_url=f'{{SITE_URL}}/group?id={journal.venue_id}',
-            track_name=submission.content.get('track_id', {}).get('value', 'Regular'),
             website=journal.website,
         ),
         replyTo=journal.contact_info, sender=journal.get_message_sender(),
     )
     journal.invitation_builder.expire_paper_invitations(submission)
     journal.invitation_builder.set_note_authors_deanonymization_invitation(submission)
-
-
-# {{PYTHON_SCRIPT_FILE:invitations/venue/previous_submission.py}}

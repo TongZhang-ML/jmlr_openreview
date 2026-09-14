@@ -1,80 +1,53 @@
 # Publication
 
 Camera-ready verification creates the final restricted OpenReview record.
-Publication on the JMLR website remains a manual Production Editor process.
-OpenReview tracks that handoff with one private state edge and a separate
-private metadata edge.
+Production Editors use a script to download accepted papers and publish them on
+the JMLR website manually.
 
-## Private State
+## Access and metadata
 
-Acceptance creates exactly one active `JMLR/-/Publication_State` edge for the
-accepted root:
+- Every accepted root and its PDF and supplementary-material fields allow the
+  venue, EICs, the paper's assigned AE, its authors, and Production Editors.
+  This also applies to an empty supplementary-material field.
+- These roles retain access after an EIC Revision, including when the supplement
+  remains empty. Reader lists may be normalized without changing that access or
+  granting access to unrelated users. Other manuscript content stays unchanged.
+- The paper's assigned reviewers may retain access, but their access is not
+  required. Unrelated reviewers must not gain access.
+- Acceptance writes one private, venue-owned `Publication_Metadata` edge with
+  the dates, publication identifier, and expected website URL. EICs and PEs can
+  read it. This lets PEs export metadata without access to editorial decisions.
+- Files remain on the accepted root. The export downloads those current files
+  rather than copying attachments into another OpenReview record.
+- PEs use their own account credentials. EIC credentials are not required.
 
-| Field | Required value |
-| --- | --- |
-| `head` | Accepted root note id |
-| `tail` | `JMLR` |
-| `label` | `Ready` at creation; `Published` after closeout |
-| Readers and writers | `JMLR/Editors_In_Chief` and `JMLR/Production_Editors` |
+## Production script
 
-Only the venue may create the initial `Ready` edge. An Editor-in-Chief or
-Production Editor may make the sole transition, from `Ready` to `Published`,
-by updating that same edge id. The state edge has no copied files, generated
-URL, publication metadata, or forum reply.
+[Script operations](../operations.md#production-editors) explains
+`scripts/papers.py production list` and `download`. List shows accepted papers.
+Optional `--since` and `--until` dates filter by native final acceptance time
+(`pdate`, set at camera-ready verification), rather than submission or revision
+time. Dates are UTC; since is inclusive and until is exclusive. The list includes
+`accepted_at`. A filtered list rejects a record missing that timestamp so it
+cannot silently omit an undated paper.
+Download saves the final PDF, an optional supplement, and `publication.json`
+in a new local paper directory. Existing exports are not overwritten.
 
-The consoles request the exact invitation twice with a server-side label
-filter: once for `Ready` and once for `Published`. They then require exactly
-one active recognized state edge for every accepted root. A missing edge,
-duplicate active edges, or a label outside the two-value enum fails closed;
-absence never implies `Ready`.
+There is no custom PE console or Ready/Published state. PEs track website
+completion in their existing production process. Listing an accepted paper
+does not assert that it remains unpublished.
 
-## Metadata And Files
+## Camera-ready reminders
 
-Acceptance separately creates one venue-written `Publication_Metadata` edge.
-Its JSON label contains the Submitted, Revised, and Accepted dates, publication
-identifier, and expected JMLR paper URL used to generate `publication.json`.
-Editors-in-Chief and Production Editors may read this edge, but they do not
-write it. Publication state changes never rewrite this metadata.
+The native camera-ready tasks schedule reminders 1, 7 and 30 days after their
+due date. Late invitees are checked before sending. Revision
+reminders go to those authors; verification reminders go to the paper's assigned
+AE group, not the EIC group. These action reminders remain enabled independently
+of the routine EIC FYI opt-outs.
 
-The accepted root remains the owner of the final PDF and optional supplement.
-Acceptance grants Production Editors private access to that root and its file
-fields. No bundle or copied file field exists.
+## Retraction and later changes
 
-The native EIC Revision form preserves that access when an EIC replaces either
-file. Acceptance sets the PDF and supplementary-material field readers in its
-per-paper invitation to the existing edit readers plus Production Editors.
-Other fields, invitation readers, and edit readers are unchanged.
-
-## Production Worklist
-
-| Tab | Contents and controls |
-| --- | --- |
-| Ready | Accepted, non-retracted roots whose single state edge is labeled `Ready`; rows provide the OpenReview paper, `publication.json`, final PDF, optional supplement, and **Mark published**. |
-| Published | Accepted, non-retracted roots whose single state edge is labeled `Published`; rows retain the same downloads as read-only history. |
-
-After publishing on the JMLR website, an Editor-in-Chief or Production Editor
-selects **Mark published**. The console reads the exact `Ready` edge by
-invitation, head, tail, and label, posts an update with the same edge id and the
-`Published` label, then reads that exact `Published` state back. The server
-rejects a nonaccepted or retracted root, creation by an editorial role, a
-second active edge, a stale edge id, or any transition other than
-`Ready` to `Published`.
-
-Neither state edits the accepted root, publishes it on OpenReview, or changes
-the external JMLR website.
-
-## Retraction And Later Changes
-
-An approved retraction removes the root from both worklist tabs because it is
-no longer accepted. Its existing private state edge is retained unchanged as
-history; OpenReview does not create a third publication state. A stale
-**Mark published** request fails the server-side accepted-root check.
-
-After a post-acceptance EIC Revision or approved retraction, the responsible
-EIC contacts Production Editors manually about any external `jmlr.org`
-follow-up. OpenReview sends no automatic Production Editor change notice. A
-declined retraction leaves the accepted paper and its current state unchanged.
-
-## Validation
-
-Run `python3 -m pytest -q -o addopts='' tests/source/test_publication_state.py tests/source/test_production_editor_worklist.py tests/source/test_production_editor_final_files.py tests/source/test_accepted_invitation_race.py` and the repository source-assembly checks. Rendered and live checks remain necessary to confirm the deployed edge schema, label-filtered queries, same-id transition, fail-closed console behavior, and Production Editor downloads after native EIC Revision file replacement.
+Each export checks that the root is still accepted. Retracted papers are
+excluded from new lists and exports. Existing local downloads are historical
+copies; an EIC contacts PEs manually about retractions or later EIC revisions
+that require website changes.

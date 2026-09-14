@@ -3,5 +3,5 @@ def process(client, edit, invitation):
         client, "{{PROD_JOURNAL_ID}}"
     )
     journal.notify_readers(
-        edit, content_fields=["title", "comment"], notify_eics=True
+        edit, content_fields=["title", "comment"], notify_eics=False
     )

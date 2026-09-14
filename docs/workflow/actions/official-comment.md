@@ -1,8 +1,7 @@
 # Official Comment
 
-Official Comment is the paper-specific communication action. JMLR uses
-this existing action for communication among authors, reviewers, Action
-Editors, and Editors-in-Chief.
+Use Official Comment to communicate with the authors, reviewers, Action Editors,
+or Editors-in-Chief handling a paper.
 
 ## Uses
 
@@ -21,8 +20,10 @@ messages recorded on the paper forum use Official Comment.
   Comment.
 - The sender selects the other permitted paper groups that should read the
   comment. Journal sends role-specific notifications to selected authors,
-  reviewers (including selected anonymous-reviewer groups), the handling Action
-  Editor, and Editors-in-Chief who are in the comment's readers.
+  reviewers (including selected anonymous-reviewer groups), and the handling Action
+  Editor. Routine comments do not broadcast notifications to Editors-in-Chief;
+  native Journal private-to-EIC notifications remain enabled. Notification
+  suppression does not change EIC read access.
 - A newly posted comment also sends its author a confirmation, except when
   signed by the Editors-in-Chief group. Editing sends reader notifications without a
   confirmation; deleting sends no notification.
@@ -31,7 +32,7 @@ messages recorded on the paper forum use Official Comment.
   Selecting one anonymous reviewer does not notify their peer reviewers.
 - Notification subjects identify the action, submission number, and submission
   title. Bodies include the submission title, comment title and text, and a link
-  to the forum and comment. Native Journal owns the wording and link format.
+  to the forum and comment.
 - An author writing to the handling editor should select the paper Authors and
   paper Action Editors. The author should not select Reviewers or public
   readers.

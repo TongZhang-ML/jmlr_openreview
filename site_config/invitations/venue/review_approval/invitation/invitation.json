@@ -4,5 +4,18 @@
       "value": "{{PYTHON_SCRIPT_JSON:invitations/venue/review_approval/process.py}}"
     }
   },
-  "postprocesses": []
+  "postprocesses": [],
+  "edit": {
+    "invitation": {
+      "edit": {
+        "note": {
+          "content": {
+            "under_review": {
+              "description": "Determine whether this submission is appropriate for review at JMLR or should be desk rejected. Consider JMLR's submission requirements and the paper's scope and suitability for review."
+            }
+          }
+        }
+      }
+    }
+  }
 }

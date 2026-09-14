@@ -1,0 +1,9 @@
+Hi {{{{fullname}}}},
+
+You may optionally recommend up to three Action Editors for your {short_name} submission "{submission_number}: {submission_title}".
+
+Use Journal's suggestion page: {invitation_url}
+
+You may skip this step or suggest fewer than three AEs. Recommendations are preferences only; AE assignment does not wait for them.
+
+The {short_name} Editors-in-Chief

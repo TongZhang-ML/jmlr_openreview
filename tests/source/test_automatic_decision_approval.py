@@ -300,6 +300,9 @@ def test_adapter_surface_owns_only_native_decision_and_auto_approval():
     source = PROCESS.read_text(encoding="utf-8")
 
     assert overlay["content"] == {
+        "preprocess_script": {
+            "value": "{{PYTHON_SCRIPT_JSON:invitations/venue/decision/preprocess.py}}"
+        },
         "process_script": {
             "value": "{{PYTHON_SCRIPT_JSON:invitations/venue/decision/process.py}}"
         }
@@ -355,8 +358,8 @@ def test_rejected_callback_uses_native_submission_entry_only():
         SITE_CONFIG / "invitations/venue/rejected/process_functions/process.py"
     ).read_text(encoding="utf-8")
 
-    assert "latest_active_ae_decision" in process
+    assert "journal.get_ae_decision_id(number=submission.number)" in process
     assert "homepage_url=" in process
-    assert "track_name=" in process
+    assert "track_name=" not in process
     assert "Paper{submission.number}/-/Resubmission" not in process
     assert "post_invitation_edit(" not in process

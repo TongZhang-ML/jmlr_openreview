@@ -1,59 +1,87 @@
-# Editors In Chief
+# Editors-in-Chief
 
-## Your Work
+Use Journal's EIC console to oversee papers, recruit editors and reviewers, make
+individual assignment changes, and review approval requests.
 
-- Oversee venue-wide OpenReview operations.
-- Use the compatibility landing and standard OpenReview Edge Browsers to inspect or change assignments.
-- Manage venue roles and Action Editor track eligibility.
-- Intervene in paper workflows when needed.
-- Review recruitment and operational changes before they affect the venue.
+## Paper visibility
 
-## Where To Go
+EICs can read papers across the journal without being assigned as an AE. The
+`submission_visibility: assigned_action_editor` setting restricts AE access,
+not EIC access. Recusals and explicit access exclusions still apply.
 
-Use the tabbed Editors-in-Chief console to open the venue, assignment browsers,
-OpenReview recruitment, reviewer reports, and role-management links. It is
-navigation, not a lifecycle dashboard. Periodic AE matching is an explicit EIC
-workflow: Prepare creates the native configuration, Run Matcher computes a
-proposal, and Deploy is a separate EIC action after inspection. These operator
-steps do not appear as Pending Tasks.
+## Routine work
 
-The console's Role Management tab links the standard group editors, the Action
-Editor availability browser, and the JMLR Action Editor membership and
-track-eligibility manager. It is navigation, not a separate page or a paper
-assignment path. See
-[Action Editor Membership And Track Eligibility](../workflow/action-editor-eligibility.md).
-Recruitment behavior is described in
-[Role Recruitment](../workflow/role-recruitment.md).
+Some tasks use the console; others use scripts. Use this table to find the
+instructions for each task:
 
-## Main Actions
+| Task | Where and what to do |
+| --- | --- |
+| Screen unassigned papers | Use `papers.py screening` to download papers for local review. Use `papers.py deskreject` to preview and confirm reviewed rejections; see [screening](../workflow/operations.md#screening). |
+| Recruit or manage editors and reviewers | Use the console's recruitment link and native role controls. See [role recruitment](../workflow/role-recruitment.md). |
+| Set an AE's track | Use the native Track edge browser; see [AE tracks](../workflow/action-editor-eligibility.md). |
+| Assign or replace one AE | Open **Modify Action Editor Assignments** in the console. See [individual assignments](../workflow/assignment-pages.md#individual-assignments). |
+| Assign a batch | Ensure score setup is complete for ordinary matching; returning resubmissions use the [prior-AE path](../workflow/assignment-pages.md#returning-resubmissions). Use the [matching script](../workflow/operations.md#action-editor-matching): prepare, run, inspect the proposal, then explicitly deploy. Preparing or running does not assign papers. |
+| Review approval requests | Check **Pending Tasks** and open the relevant paper. See [decisions](../workflow/actions/decision.md) and [retractions](../workflow/actions/retraction.md). |
+| Annual assignment refresh | Review and archive completed assignments to release capacity; unfinished papers carry over. See [annual assignment refresh](#annual-assignment-refresh). |
+| Hand accepted papers to production | PEs use the [production script](../workflow/operations.md#production-editors); publication remains in the website workflow. |
 
-| Action | When to use it |
-|---|---|
-| Submissions | Open the JMLR venue or a paper forum for paper-specific work. |
-| Pending Tasks | Read the normal automation guidance and handle exceptional paper-specific work from its forum. |
-| Assignment browsers | Open the standard Action Editor or reviewer Edge Browser. |
-| Prepare Action Editor batch | After desk triage, prepare the unassigned paper set, then use native Run Matcher, inspect the proposal, and Deploy separately; see [batch assignment](../workflow/assignment-pages.md#periodic-action-editor-batch). |
-| Recruitment | Recruit Action Editors or reviewers from the OpenReview recruitment forum. |
-| Reviewer Report | Open the reviewer-report forum. |
-| Role Management | Use Edit Action Editors for membership and track eligibility; use Edit Action Editor availability and assignments for the per-editor Edge Browser; open standard editors for other roles. |
-| Paper actions | Intervene with assignment, reviewer management, decision, or camera-ready actions when appropriate. |
+JMLR's automatic desk-rejection and decision approval settings remain enabled
+by default. Disabling them restores the native approval tasks.
 
-## Notes
+EICs contact Production Editors manually about post-acceptance revisions and
+retractions.
 
-Regular submissions normally enter the periodic matching workflow.
-Exceptional reassignment may be performed in the standard Edge Browser.
-Resubmission continuity is automatic when its base-membership and
-conflict checks pass.
+## Annual assignment refresh
 
-Normal paper changes should use checked workflow actions. Broad paper-correction controls should not appear in normal production UI.
+EICs are responsible for the annual assignment refresh; individual AEs do not
+need to archive their own assignments. Archiving completed assignments frees
+capacity under the [native load quota](../workflow/assignment-pages.md).
 
-Editors-in-Chief use the standard EIC group editor for EIC membership. The last
-remaining EIC cannot be removed.
+Use the [AE annual planning target](action-editors.md) when balancing work
+across the board. It guides assignments; the system does not enforce an annual
+paper count.
 
-If you are an author or otherwise conflicted on a paper, you should not see operational controls or reviewer identities for that paper.
+Each year:
 
-If you also hold another role, enter papers and assignment browsers from the
-Editors-in-Chief Console when acting as EIC. EIC assignment actions require the
-editor-in-chief role context.
+1. Review assignments on papers that have reached a final outcome:
+   final acceptance, rejection, desk rejection, withdrawal, or retraction. Papers still
+   awaiting a decision or camera-ready completion carry over.
+2. Archive completed assignments without deleting the papers, reviews, or
+   decisions. Retain unfinished assignments, even if they began in a previous year.
+3. Check each AE's remaining capacity before preparing the next batch.
 
-Production updates and repair require maintainer help and explicit production approval. Detailed assignment behavior is owned by the workflow docs.
+Archiving frees capacity, rather than resetting a yearly counter. With the
+default quota of twelve, an AE who still has two non-archived assignments has
+room for ten more. The limit of four active papers without decisions and the
+exception for returning resubmissions still apply; see
+[assignment rules](../workflow/assignment-pages.md).
+
+Use the [guarded archive command](../workflow/operations.md#assignment-archiving)
+to preview the changes and explicitly confirm them. Annual archiving is not
+automatic; there is no console button that runs the script.
+
+### Annual email reminder
+
+The reminder sends instructions to the current EIC group; it never archives
+assignments. Its source configuration is
+[Annual EIC Archive Reminder](../../site_config/invitations/venue/annual_eic_archive_reminder/invitation/invitation.json).
+
+| Setting | Meaning |
+| --- | --- |
+| `content.enabled.value` | Only the boolean `true` permits sending. Shared source enables it for both environments; set `false` and apply to disable sending. |
+| `dateprocesses[0].cron` | Annual schedule; initially `0 9 1 1 *` (January 1 at 09:00 in the server scheduler's timezone). Confirm the timezone before enabling. |
+| `content.subject.value` | Rendered from the [subject template](../../site_config/email_templates/eic/annual_assignment_refresh_subject.txt); retain `{year}` to distinguish each year's reminder. |
+| `content.message.value` | Rendered from the [email template](../../site_config/email_templates/eic/annual_assignment_refresh.txt). |
+
+To change the server schedule, apply the updated invitation to the intended
+environment and check the result. Test the scheduled run and email delivery
+separately. The email links to this guide and its manual archive instructions.
+OpenReview runs the schedule, so no separate cron host or saved operator token
+is needed.
+
+Each execution reads the current enable switch, uses the current EIC group,
+and checks message history for that year's reminder subject before sending.
+This avoids routine duplicate messages, but simultaneous runs can still send
+duplicates.
+If a send fails or its result is uncertain, inspect delivery records before
+manually retrying. Reminder failure must not trigger an archive operation.

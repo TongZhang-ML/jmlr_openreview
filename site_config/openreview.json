@@ -16,25 +16,14 @@
       "pe": "JMLR/Production_Editors",
       "expert_reviewer": "JMLR/Expert_Reviewers"
     },
-    "tracks": {
-      "Regular": {
-        "default": true,
-        "eligibility_invitation": "JMLR/Action_Editors/-/Regular_Ineligible",
-        "eligibility_mode": "exclude"
-      },
-      "OSS": {
-        "display_name": "Open Source Software (OSS)",
-        "eligibility_invitation": "JMLR/Action_Editors/-/Track_Eligible",
-        "eligibility_mode": "include"
-      },
-      "Award": {
-        "display_name": "Award",
-        "eligibility_invitation": "JMLR/Action_Editors/-/Track_Eligible",
-        "eligibility_mode": "include"
-      }
-    },
     "request_form": {
       "submission_public": false,
+      "submission_visibility": "assigned_action_editor",
+      "tracks": [
+        "Regular",
+        "OSS",
+        "Award"
+      ],
       "release_submission_after_acceptance": false,
       "author_anonymity": false,
       "AE_anonymity": true,
@@ -47,7 +36,7 @@
         "submission_info_for_authors": "https://jmlr.org/author-info.html",
         "camera_ready_author_guidelines": "https://www.jmlr.org/format/authors-guide.html",
         "reviewer_guide": "https://jmlr.org/reviewer-guide.html",
-        "editorial_policies": "https://jmlr.org/tmlr/editorial-policies.html",
+        "editorial_policies": "https://jmlr.org/author-info.html",
         "faq": "https://jmlr.org/faq.html",
         "stats": "https://jmlr.org/stats.html"
       },
@@ -86,31 +75,13 @@
             "JMLR/Paper${4/number}/Authors"
           ]
         },
-        "track_id": {
-          "order": 2,
-          "description": "JMLR track for this submission. Choose Regular or an open managed track for a new paper. For an allowed resubmission, choose Previous track and provide the previous submission URL; JMLR then preserves that paper's actual track even when it is closed.",
-          "value": {
-            "param": {
-              "type": "string",
-              "input": "select",
-              "enum": [
-                "Regular",
-                "OSS",
-                "Award",
-                "Previous track"
-              ],
-              "default": "Regular",
-              "optional": false
-            }
-          }
-        },
         "previous_JMLR_submission_url": {
           "order": 8,
-          "description": "If this is a permitted resubmission of a rejected JMLR paper, paste the OpenReview link from your decision email.",
+          "description": "For a resubmission, provide the previous JMLR submission's OpenReview forum URL. Its approved rejection decision must have resubmission_of_major_revision checked (Reject with encouragement to resubmit).",
           "value": {
             "param": {
               "type": "string",
-              "regex": "^https://(?:openreview\\.net|dev\\.openreview\\.net)/forum\\?id=[^/?#&\\s=]+$",
+              "regex": "^https://(?:openreview\\.net|dev\\.openreview\\.net)/forum\\?[^\\s]+$",
               "optional": true,
               "deletable": true
             }
@@ -146,7 +117,7 @@
         }
       },
       "editors_email": "no-reply@jmlr.org",
-      "skip_ac_recommendation": true,
+      "skip_ac_recommendation": false,
       "skip_official_recommendation": true,
       "automatic_desk_rejection_approval": true,
       "automatic_decision_approval": true,
@@ -168,7 +139,7 @@
         },
         "resubmission_of_major_revision": {
           "order": 8,
-          "description": "Select only with Reject. When selected, authors may create a new linked JMLR resubmission; an unselected Reject is terminal.",
+          "description": "Select with Reject to permit a substantially revised linked submission after this decision is approved. Linked resubmissions are not permitted when this is unchecked.",
           "value": {
             "param": {
               "type": "string",
@@ -183,8 +154,7 @@
         }
       },
       "number_of_reviewers": 3,
-      "action_editors_max_papers": 9,
-      "reviewers_max_papers": 2,
+      "ae_max_active_submissions": 4,
       "ae_recommendation_period": 1,
       "reviewer_assignment_period": 1,
       "review_period": 8,
@@ -204,9 +174,7 @@
     "dev": {
       "site_url": "https://dev.openreview.net",
       "base_url": "https://api2.dev.openreview.net",
-      "request_form": {
-        "reviewers_max_papers": 3
-      }
+      "request_form": {}
     },
     "prod": {}
   }

@@ -1,6 +1,7 @@
 """Reviewer messaging reuses the installed ``openreview.journal`` owners."""
 
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL_TEMPLATES = ROOT / "site_config" / "email_templates" / "reviewer"
-JOURNAL_DIR = ROOT.parent / "journal"
+OPENREVIEW_PY = Path(os.environ.get("JMLR_OPENREVIEW_PY_ROOT", ROOT.parent / "openreview-py")).resolve()
+JOURNAL_DIR = OPENREVIEW_PY / "openreview" / "journal"
 _TEMPLATE_SPEC = importlib.util.spec_from_file_location(
     "jmlr_test_journal_templates", JOURNAL_DIR / "templates.py"
 )

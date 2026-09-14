@@ -5,8 +5,6 @@ def process(client, edit, invitation):
     review_note = client.get_note(edit.note.id)
     submission = client.get_note(review_note.forum)
     _native_review_process(client, edit, invitation)
-    # Journal releases reviews to the whole board; keep them on this paper.
-    narrow_action_editor_readers(client, journal, submission)
 
     review_edits = client.get_note_edits(note_id=review_note.id, sort='tcdate:asc', limit=1)
     if edit.id != review_edits[0].id:
@@ -41,4 +39,3 @@ def process(client, edit, invitation):
 
 
 # {{NATIVE_JOURNAL_CALLBACK:process/review_process.py:process:_native_review_process}}
-# {{PYTHON_SCRIPT_FILE:invitations/venue/paper_scoped_action_editor_readers.py}}

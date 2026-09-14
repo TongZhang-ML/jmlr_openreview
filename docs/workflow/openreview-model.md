@@ -69,7 +69,7 @@ reviewer identities, assignment state, or unreleased editorial material.
 
 Camera-ready verification creates the final restricted OpenReview record through
 the normal release behavior. There is no publication action on the paper page;
-the private Production Editor console later records the external handoff as
+Production Editors download accepted files through the script as
 described in [Publication](actions/publication.md). OpenReview does not add an
 editable link to the separately managed JMLR website record.
 

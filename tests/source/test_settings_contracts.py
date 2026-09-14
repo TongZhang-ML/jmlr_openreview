@@ -1,32 +1,23 @@
 """What ``openreview.json`` is allowed to contain.
 
-Tier 1 is where JMLR policy is supposed to live, so the risk here is not a wrong
-value but an inert one. A setting journal never reads looks like configuration
-and changes nothing, and a setting above a platform limit is worse than
-ignored: it is rejected at write time, and the run dies before the work starts.
-
-Both checks are made against ``openreview.journal`` itself rather than a copied
-list, so they follow the pinned version instead of drifting from it.
+JMLR-owned settings must be intentional; other request settings must be read by
+the pinned Journal implementation. AE and reviewer quotas inherit native
+defaults rather than introducing environment-specific load policies.
 """
 
 import json
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = json.loads((ROOT / "site_config" / "openreview.json").read_text(encoding="utf-8"))
-JOURNAL_DIR = ROOT.parent / "journal"
+OPENREVIEW_PY = Path(os.environ.get("JMLR_OPENREVIEW_PY_ROOT", ROOT.parent / "openreview-py")).resolve()
+JOURNAL_DIR = OPENREVIEW_PY / "openreview" / "journal"
 
-# Journal hard-codes the weight enum on its quota invitations for every venue:
-# Custom_Max_Papers 6-15, Local_Custom_Max_Papers 0-15. A larger number is not a
-# stricter policy, it is an unusable one -- the edge write is refused with
-# "weight must be equal to one of the allowed values" and the batch dies before
-# the solver is reached. Dev had drifted to 16 and 20; source never set either.
-QUOTA_CEILING = 15
 QUOTA_KEYS = ("action_editors_max_papers", "reviewers_max_papers")
 
-# Keys JMLR's own pipeline consumes, which journal has no concept of. The track
-# model lives in the top-level `tracks` block.
+# Keys JMLR's own pipeline consumes, which Journal has no concept of.
 JMLR_OWNED_SETTINGS = {
     "automatic_decision_approval",
     "automatic_desk_rejection_approval",
@@ -45,7 +36,8 @@ RETIRED_SETTINGS = {
     "openreview_publication_enabled": "Journal owns OpenReview publication independently of the JMLR worklist",
     "oss_action_editors_enabled": "managed tracks are registry records, not feature flags",
     "oss_action_editors_max_papers": "all Action Editors use Journal's shared load ceiling",
-    "open_source_software": "replaced by the track_id field",
+    "open_source_software": "replaced by native track",
+    "action_editor_paper_visibility": "replaced by native submission_visibility",
 }
 
 
@@ -55,22 +47,14 @@ def test_production_editor_is_a_handoff_role_not_a_console_mode():
     assert groups["pe"] == groups["production_editor"]
 
 
-def test_tracks_use_the_shared_labeled_managed_classifier():
-    for scope, block in settings_blocks().items():
-        tracks = block.get("tracks", {})
-        if not tracks:
-            continue
-        assert tracks["Regular"] == {
-            "default": True,
-            "eligibility_invitation": "JMLR/Action_Editors/-/Regular_Ineligible",
-            "eligibility_mode": "exclude",
-        }
-        for track_id, spec in block.get("tracks", {}).items():
-            if track_id != "Regular":
-                assert spec["eligibility_invitation"] == "JMLR/Action_Editors/-/Track_Eligible"
-                assert spec["eligibility_mode"] == "include"
-            assert spec["eligibility_mode"] == ("exclude" if spec.get("default") else "include")
-            assert not ({"eligibility_group", "availability_group", "action_editors_max_papers"} & set(spec))
+def test_tracks_use_native_journal_settings():
+    defaults = SETTINGS["defaults"]
+    assert "tracks" not in defaults
+    request = defaults["request_form"]
+    assert request["tracks"] == ["Regular", "OSS", "Award"]
+    assert request["submission_visibility"] == "assigned_action_editor"
+    assert request["skip_ac_recommendation"] is False
+    assert "track_id" not in request["submission_additional_fields"]
 
 
 def settings_blocks() -> dict[str, dict]:
@@ -109,26 +93,16 @@ def test_every_request_form_setting_is_read_by_journal_or_owned_by_jmlr():
     assert not inert, f"settings nothing reads: {sorted(inert)}"
 
 
-def test_editor_quotas_fit_the_platform_enum():
-    checked = 0
-    for scope, block in settings_blocks().items():
+def test_ae_and_reviewer_quotas_inherit_native_defaults_in_every_environment():
+    for block in settings_blocks().values():
         for key in QUOTA_KEYS:
-            value = block.get("request_form", {}).get(key)
-            if value is None:
-                continue
-            checked += 1
-            assert value <= QUOTA_CEILING, f"{scope}.{key} is {value}, above the enum ceiling {QUOTA_CEILING}"
-    assert checked, "no editor quota settings found to check"
+            assert key not in block.get("request_form", {})
 
 
-def test_jmlr_concurrent_load_defaults_have_one_source_of_truth():
-    defaults = SETTINGS["defaults"]["request_form"]
-    dev = SETTINGS["environments"]["dev"]["request_form"]
-
-    assert defaults["action_editors_max_papers"] == 9
-    assert "action_editors_max_papers" not in dev
-    assert defaults["reviewers_max_papers"] == 2
-    assert dev["reviewers_max_papers"] == 3
+def test_ae_active_undecided_gate_is_four_in_every_environment():
+    assert SETTINGS["defaults"]["request_form"]["ae_max_active_submissions"] == 4
+    for block in SETTINGS["environments"].values():
+        assert "ae_max_active_submissions" not in block.get("request_form", {})
 
 
 def test_reviewer_assignment_policy_has_no_jmlr_cooldown_setting():

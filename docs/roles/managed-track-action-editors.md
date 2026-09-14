@@ -1,9 +1,7 @@
-# Managed-Track Action Editors
+# Track Action Editors
 
-JMLR uses one `JMLR/Action_Editors` role. A public eligibility edge records
-which managed tracks an Action Editor may handle; it does not create a separate
-role group or console.
+Each Action Editor has one native Journal track: Regular, OSS, or Award.
+All tracks share the [Action Editor workflow](action-editors.md).
 
-Use [Action Editors](action-editors.md) for the shared assignment, availability,
-load, and decision workflow. Editors-in-Chief manage track eligibility from the
-focused Action Editor management page.
+An EIC manages track classification through native Track edges. See
+[Action Editor tracks](../workflow/action-editor-eligibility.md).

@@ -12,29 +12,23 @@ before the final restricted OpenReview record is created.
 
 The camera-ready form contains only the two material fields above. Revision
 summaries and correction requests use Official Comment rather than another form
-field. OSS uses this same form: it has no separate code upload, required source
-archive, video field, or OSS-specific material field. An author may use the
-optional ZIP supplement for software, but the workflow does not require it.
+field. All tracks, including OSS, use this same form. Authors may use the
+optional ZIP supplement for software; a software upload is not required.
 
 The optional structured `code` project or repository URL is submission
 metadata, not a third camera-ready material field. It is available to every
-track and need not appear in the final PDF or supplement. The exact website
-website export is described in [Publication](publication.md).
+track and need not appear in the final PDF or supplement. See
+[Publication](publication.md) for the website export.
 
 Authors prepare the final PDF with the canonical OpenReview-specific
 [`jmlr_or.sty`](https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/jmlr_or.sty)
 and may start from the canonical
 [`sample_or.tex`](https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/sample_or.tex).
-The `JmlrOrg/jmlr-style-file` repository owns these assets. The copies under
-`docs/reference/jmlr-style/` are synchronized test mirrors.
 
 The official [JMLR Author Guidelines](https://www.jmlr.org/format/authors-guide.html)
-own the general formatting rules for authors and Action Editors. The configured
-`website_urls.camera_ready_author_guidelines` stores this URL and defaults
-to that page in every environment. Decision and camera-ready messages provide
-general JMLR formatting guidance and direct the author or Action Editor to the
-paper form. The Camera Ready Revision form links the Guide, canonical style,
-and canonical sample, then provides the exact paper-specific
+describe the general formatting rules for authors and Action Editors.
+For paper-specific instructions, open the Camera Ready Revision form. It links
+the Guide, canonical style, and canonical sample, then provides the exact paper-specific
 `\jmlropenreviewdates{...}` block. The Camera Ready Verification form repeats
 the exact dates, publication identifier, footer URL, and generated block for the
 Action Editor's rendered-result check. Where the general page differs from the
@@ -55,15 +49,9 @@ resubmissions:
 - **Accepted** is the date of the final accepted decision for the current
   round. It is not the camera-ready upload date.
 
-The author form and Action Editor verification form receive these values from
-one JMLR helper. At acceptance, the same helper writes the small private payload
-from which the Production Editor worklist generates `publication.json`. The
-worklist row does not repeat the metadata values.
-
-The camera-ready lifecycle retains its standard revision, verification, and
-acceptance transitions. JMLR keeps the final OpenReview record restricted and
-adds only the two-field material form and the paper-specific instructions
-displayed by the Camera Ready Revision and Verification actions.
+The author and Action Editor forms display the same values. Production Editors
+receive them in `publication.json` when downloading the accepted paper with the
+[production script](../operations.md#production-editors).
 
 ## Decision-Specific Instructions
 
@@ -121,4 +109,5 @@ checks the latest upload.
 
 Approval creates the final restricted OpenReview record and hands the final PDF and
 optional supplement to the JMLR production workflow. It does not alter earlier
-reviews or the editorial decision.
+review content or the editorial decision. Review visibility follows the
+[existing peer-release rule](review.md).

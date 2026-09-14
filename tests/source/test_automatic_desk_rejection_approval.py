@@ -551,6 +551,10 @@ def test_static_wiring_is_narrow_and_setting_defaults_enabled():
     assert overlay == {
         "content": {"process_script": {"value": "{{PYTHON_SCRIPT_JSON:invitations/venue/review_approval/process.py}}"}},
         "postprocesses": [],
+        "edit": {"invitation": {"edit": {"note": {"content": {"under_review": {
+            "description": "Determine whether this submission is appropriate for review at JMLR or should be desk rejected. "
+                           "Consider JMLR's submission requirements and the paper's scope and suitability for review."
+        }}}}}},
     }
     assert "NATIVE_JOURNAL_CALLBACK:process/review_approval_process.py" in source
     assert source.index("_native_review_approval_process(") < source.index(

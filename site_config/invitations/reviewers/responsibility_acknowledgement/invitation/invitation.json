@@ -1,0 +1,50 @@
+{
+  "edit": {
+    "invitation": {
+      "edit": {
+        "note": {
+          "content": {
+            "paper_assignment": {
+              "description": "Notify the handling Action Editor promptly about conflicts of interest or difficulties completing a review.",
+              "value": {
+                "param": {
+                  "enum": ["I understand that I should promptly report conflicts of interest or inability to complete an assigned JMLR review to the handling Action Editor."]
+                }
+              }
+            },
+            "review_process": {
+              "value": {
+                "param": {
+                  "enum": ["I understand that I must submit my JMLR review by the deadline shown in my assignment and respond to the handling Action Editor's requests."]
+                }
+              }
+            },
+            "submissions": {
+              "description": "Follow JMLR's originality and disclosure policies, including those for prior conference or workshop publications.",
+              "value": {
+                "param": {
+                  "enum": ["I understand that JMLR may consider substantive extensions of conference or workshop papers, with disclosure and an explanation of the differences."]
+                }
+              }
+            },
+            "acceptance_criteria": {
+              "value": {
+                "param": {
+                  "enum": ["I understand that JMLR reviews assess technical correctness, clarity, significance, and relation to prior work, following JMLR's reviewer guidelines."]
+                }
+              }
+            },
+            "action_editor_visibility": {
+              "description": "JMLR uses single-blind review. Reviewer and Action Editor identities follow the configured anonymity and paper permissions.",
+              "value": {
+                "param": {
+                  "enum": ["I understand that authors are visible to reviewers, while reviewer and Action Editor identities follow JMLR's configured anonymity and paper permissions."]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,62 +1,11 @@
 # Editor-in-Chief Console
 
-The JMLR Editor-in-Chief console is a compact tabbed compatibility page. It
-uses the familiar OpenReview console shell and retains the minimum venue-wide
-paper view needed to inspect assignments at different stages. It does not load
-or recreate the invitation inventory, statistics, or full lifecycle
-dashboard.
+Use the native Journal EIC console for oversight, recruitment, role management,
+and individual assignment changes. EIC access and conflict behavior follow
+Journal.
 
-| Tab | Shows | Expected Action |
-| --- | --- | --- |
-| Pending Tasks | Only recognized, currently active EIC actions attached to otherwise visible papers. Normal weekly AE assignment and Action Editor camera-ready verification are not EIC tasks. An outstanding decision approval is an abnormal recovery task because JMLR normally approves it automatically. | Open the affected paper or exact action page for exceptional intervention. |
-| All Submissions | Every non-authored submission visible to the EIC, with current AE/reviewer assignments and current stage. | Search by paper or editor and filter by stage. |
-| Assignments | Prepare Action Editor batch, native Action Editor matching, and standard assignment browsers. | Prepare, Run Matcher, inspect, then Deploy separately as specified by [batch assignment](../assignment-pages.md#periodic-action-editor-batch). |
-| Recruitment | OpenReview recruitment and the reviewer-report forum. | Recruit in the OpenReview forum or submit a reviewer report. |
-| Role Management | Standard EIC, Reviewer, and Production Editor group editors; Edit Action Editors for membership/eligibility; the per-editor availability and assignment Edge Browser; and managed tracks. | Use the owning surface for each role operation. |
+Linked papers show a **JMLR Resubmission** action in Paper Status, pointing to
+the previous paper.
 
-`Pending Tasks` is the default tab. `All Submissions` has one compact searchable
-table with these columns: paper number and summary, current stage, assigned
-Action Editor, reviewer assignment/submission progress, and direct actions. A
-stage selector provides the Submitted, Under Review, Decision Made, Camera
-Ready, Published, and All views without adding separate tabs for each state.
-`Decision Made` includes the native `Decision_Pending` interval before final
-files are approved. An accepted root whose private publication state is
-`Ready` appears as `Camera Ready`; state `Published` appears as `Published`. The
-console does not place matcher proposals in Pending Tasks. The Assignments tab
-links the explicit Prepare, native Run Matcher, inspection, and separate Deploy
-workflow.
-
-All table cells and links wrap within their assigned columns. Long profile IDs,
-paper titles, progress text, and action links must not overlap adjacent columns;
-narrow screens may scroll the table horizontally.
-
-The console header contains only its title and a short compatibility
-description. It must not repeat assignment, recruitment, report, or
-role-management links already present in the tabs.
-
-The console excludes papers where the EIC is an author. EICs retain venue-wide
-oversight of other submissions, including papers for which they have a recorded
-conflict; the linked assignment surfaces remain responsible for enforcing their
-own action permissions.
-
-## Visibility And Permissions
-
-- The console loads submissions through the exact JMLR submission invitation
-  and loads current Action Editor and reviewer assignments through their two
-  exact edge invitation IDs. It requests the private `Publication_State`
-  invitation with separate server-side `Ready` and `Published` label filters.
-  Missing, duplicate, or invalid state fails closed as defined by
-  [Publication](../actions/publication.md).
-- The console uses exact group/invitation IDs and direct page URLs. It must not
-  enumerate invitations by prefix.
-- It may resolve the profiles named by current assignments. It must not
-  load whole role rosters merely to render paper rows.
-- Direct navigation, hard refresh, tab selection, and browser Back must render
-  the same console without a stuck loading state or cached legacy EIC
-  webfield.
-- The console does not decide paper visibility, assignment eligibility, or
-  lifecycle state; each linked OpenReview page performs those checks.
-- Role Management uses the standard Editors-in-Chief group editor, which must
-  prevent removal of the last EIC.
-- The focused Action Editor manager preserves one base `Action_Editors` group,
-  always displays Regular, and displays at most one selected managed track.
+Use the [matching script](../operations.md#action-editor-matching) for periodic
+batches. See the [EIC role guide](../../roles/editors-in-chief.md).

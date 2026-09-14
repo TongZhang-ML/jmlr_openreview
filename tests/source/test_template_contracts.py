@@ -17,6 +17,8 @@ See ``docs/system/integration_design/lean-journal-delta.md``.
 """
 
 import string
+import ast
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
@@ -25,8 +27,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE_CONFIG = ROOT / "site_config"
-UPSTREAM_COMMIT = "7a8724e04df6b90e65547bcd69244f05986cb111"
-UPSTREAM_AUDIT_DATE = "2026-08-15"
+UPSTREAM_COMMIT = (ROOT / "openreview_py.commit").read_text().strip()
+UPSTREAM_AUDIT_DATE = "2026-10-16"
 UPSTREAM_BLOB = f"https://github.com/openreview/openreview-py/blob/{UPSTREAM_COMMIT}"
 
 
@@ -44,6 +46,16 @@ def native_hook(hook: str, group: str, fields: set[str], source: str) -> NativeH
 
 # Immutable and verified field-compatible with the hook it overrides.
 JOURNAL_HOOKS = MappingProxyType({
+    "email_templates/author/ae_recommendation.txt": native_hook(
+        "ae_recommendation_email_template_script", "Authors",
+        {"short_name", "submission_number", "submission_title", "invitation_url"},
+        f"{UPSTREAM_BLOB}/openreview/journal/journal.py",
+    ),
+    "email_templates/ae/assignment_initial.txt": native_hook(
+        "assignment_email_template_script", "Action_Editors",
+        {"short_name", "submission_number", "submission_title", "invitation_url", "contact_info", "number_of_reviewers"},
+        f"{UPSTREAM_BLOB}/openreview/journal/process/ae_assignment_process.py",
+    ),
     "email_templates/ae/camera_ready_verification.txt": native_hook(
         "camera_ready_verification_email_template_script", "Action_Editors",
         {"short_name", "submission_number", "submission_title", "invitation_url"},
@@ -52,42 +64,40 @@ JOURNAL_HOOKS = MappingProxyType({
     "email_templates/ae/review_rating_starts.txt": native_hook(
         "review_rating_starts_email_template_script", "Action_Editors",
         {"short_name", "submission_number", "submission_title", "website", "decision_period_length", "decision_duedate", "invitation_url", "contact_info"},
-        f"{UPSTREAM_BLOB}/openreview/journal/process/review_process.py",
+        f"{UPSTREAM_BLOB}/openreview/journal/journal.py",
     ),
     "email_templates/author/new_submission.txt": native_hook(
         "new_submission_email_template_script", "Authors",
         {"short_name", "submission_id", "submission_number", "submission_title"},
-        f"{UPSTREAM_BLOB}/openreview/journal/process/submission_process.py",
+        f"{UPSTREAM_BLOB}/openreview/journal/process/author_submission_process.py",
     ),
     "email_templates/author/decision_accept_as_is.txt": native_hook(
         "decision_accept_as_is_email_template_script", "Authors",
         {"short_name", "submission_id", "submission_number", "submission_title", "camera_ready_duedate"},
-        f"{UPSTREAM_BLOB}/openreview/journal/process/decision_approval_process.py",
+        f"{UPSTREAM_BLOB}/openreview/journal/process/submission_decision_approval_process.py",
     ),
     "email_templates/author/decision_accept_revision.txt": native_hook(
         "decision_accept_revision_email_template_script", "Authors",
         {"short_name", "submission_id", "submission_number", "submission_title", "camera_ready_duedate"},
-        f"{UPSTREAM_BLOB}/openreview/journal/process/decision_approval_process.py",
+        f"{UPSTREAM_BLOB}/openreview/journal/process/submission_decision_approval_process.py",
     ),
 })
 
 # JMLR code sends these; journal has no hook and no equivalent message.
 JMLR_OWNED = {
+    "message_templates/author/ae_recommendation_instructions.txt": "JMLR makes the native recommendation page optional with up to three suggestions",
+    "email_templates/eic/annual_assignment_refresh.txt": "JMLR supplies the annual EIC assignment-refresh reminder",
+    "email_templates/eic/annual_assignment_refresh_subject.txt": "JMLR supplies the yearly EIC reminder subject",
     "email_templates/ae/camera_ready_verification_reminder.txt": "JMLR preserves the overdue Action Editor verification reminder",
     "email_templates/ae/camera_ready_verification_reminder_subject.txt": "JMLR preserves the overdue verification reminder subject",
-    "email_templates/ae/assignment_initial.txt": "Journal has one AE assignment hook while JMLR distinguishes an initial paper",
-    "email_templates/ae/assignment_continuity.txt": "JMLR identifies a prior AE on the linked previous submission",
     "email_templates/ae/decision_approved_visibility.txt": "JMLR corrects native public wording for its private decision audience",
     "email_templates/author/camera_ready_revision_reminder.txt": "JMLR preserves the overdue author camera-ready reminder",
     "email_templates/author/camera_ready_revision_reminder_subject.txt": "JMLR preserves the overdue camera-ready reminder subject",
     "email_templates/author/decision_subject.txt": "JMLR reject branches share one external decision subject",
-    "email_templates/reviewer/assignment_initial.txt": "Journal has one reviewer assignment hook while JMLR distinguishes an initial paper",
-    "email_templates/reviewer/assignment_continuity.txt": "JMLR identifies a prior reviewer on the linked previous submission",
     "email_templates/author/decision_reject_with_resubmission.txt": "journal exposes one reject hook; the second wording needs a JMLR branch",
     "email_templates/author/decision_reject_without_resubmission.txt": "JMLR reject branch distinguishes the terminal outcome explicitly",
     "email_templates/journal_request/action_editor_recruitment.txt": "Journal Request builder accepts a venue-specific Action Editor body default",
     "email_templates/journal_request/reviewer_recruitment.txt": "Journal Request builder accepts a venue-specific reviewer body default",
-    "message_templates/eic/assignment_overview_load_failure.html": "EIC assignment overview exposes one standalone load failure message",
     "message_templates/ae/camera_ready_verification_checklist.txt": "JMLR adds paper-specific publication metadata checks to native Journal camera-ready verification",
     "message_templates/author/camera_ready_guidance.txt": "JMLR adds paper-specific publication metadata guidance to the native camera-ready form",
 }
@@ -131,7 +141,7 @@ def test_native_hook_templates_use_only_pinned_upstream_fields(relative, contrac
 
 
 def test_native_hook_contract_has_immutable_provenance():
-    assert UPSTREAM_AUDIT_DATE == "2026-08-15"
+    assert UPSTREAM_AUDIT_DATE == "2026-10-16"
     with pytest.raises(TypeError):
         JOURNAL_HOOKS["new"] = None
     for contract in JOURNAL_HOOKS.values():
@@ -139,6 +149,33 @@ def test_native_hook_contract_has_immutable_provenance():
         assert contract.hook.endswith("_email_template_script")
         assert f"/blob/{UPSTREAM_COMMIT}/" in contract.source
         assert not any(ref in contract.source for ref in ("/main/", "/master/", "/HEAD/"))
+
+
+@pytest.mark.parametrize("relative,contract", sorted(JOURNAL_HOOKS.items()))
+def test_native_templates_match_actual_installed_source_call_arguments(relative, contract):
+    upstream = Path(os.environ.get("JMLR_OPENREVIEW_PY_ROOT", ROOT.parent / "openreview-py"))
+    path = upstream / contract.source.split(f"/blob/{UPSTREAM_COMMIT}/", 1)[1]
+    tree = ast.parse(path.read_text())
+    def references_hook(node):
+        return any(isinstance(child, ast.Constant) and child.value == contract.hook
+                   for child in ast.walk(node))
+    group_variable = 'author_group' if contract.group == 'Authors' else 'ae_group'
+    def references_group(node):
+        return any(isinstance(child, ast.Name) and child.id == group_variable
+                   for child in ast.walk(node))
+    variables = {target.id for node in ast.walk(tree)
+                 if isinstance(node, ast.Assign) and references_hook(node.value)
+                 and references_group(node.value)
+                 for target in node.targets if isinstance(target, ast.Name)}
+    calls = [node for node in ast.walk(tree)
+             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+             and node.func.attr == 'format'
+             and (references_hook(node.func.value) and references_group(node.func.value)
+                  or isinstance(node.func.value, ast.Name) and node.func.value.id in variables)]
+    assert calls, f"No native format call found for {contract.hook} in {path}"
+    for call in calls:
+        available = {keyword.arg for keyword in call.keywords}
+        assert template_fields(relative) <= available
 
 
 def test_every_classification_carries_a_reason():
@@ -213,7 +250,7 @@ def test_encouraged_reject_email_explains_native_linked_submission():
     assert "rejected, with encouragement to resubmit" in lowered
     assert "{paper_url}" in body
     assert "{homepage_url}" in body
-    assert "{track_name}" in body
+    assert "Select the appropriate Track" in body
     assert "new submission" in lowered
     assert '"previous jmlr submission url" field' in lowered
     assert "start resubmission" not in lowered
@@ -229,8 +266,7 @@ def test_terminal_reject_email_exposes_no_resubmission_action():
 
     assert "decision of reject" in lowered
     assert "{paper_url}" in body
-    assert "terminal" in lowered
-    assert "no resubmission action" in lowered
+    assert "does not encourage resubmission" in lowered
     assert "start resubmission" not in lowered
 
 
@@ -243,14 +279,3 @@ def test_author_new_submission_template_uses_journal_process_fields_only():
     assert "{submission_title}" in body
     assert "{receipt_intro}" not in body
     assert "{paper_url}" not in body
-
-
-def test_submission_postprocess_starts_with_python_entry_point():
-    body = (
-        SITE_CONFIG / "python_scripts/invitations/venue/submission/postprocess.py"
-    ).read_text()
-
-    assert body.lstrip().startswith("def process(")
-    assert "ensure_previous_submission_access_for_current_ae" in body
-    assert "wait_for_native_invitation" in body
-    assert "JMLR Revision field removal readback failed." in body

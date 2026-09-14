@@ -9,4 +9,9 @@ Title: {submission_title}
 To view the submission, follow this link:
 {{SITE_URL}}/forum?id={submission_id}
 
+You may optionally recommend up to three Action Editors using Journal's suggestion page:
+{{SITE_URL}}/invitation?id=JMLR/Paper{submission_number}/Action_Editors/-/Recommendation
+
+You may skip this step or suggest fewer than three AEs. AE assignment does not wait for your suggestions. The page may take a moment to become available after submission, and affinity rankings may appear later.
+
 The {short_name} Editors-in-Chief

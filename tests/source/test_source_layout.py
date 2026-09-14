@@ -7,11 +7,13 @@ JMLR policy or compatibility gap. Areas are enumerated rather than discovered.
 See ``docs/system/integration_design/lean-journal-delta.md``.
 """
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE_CONFIG = ROOT / "site_config"
-JOURNAL_WEBFIELDS = ROOT.parent / "journal" / "webfield"
+OPENREVIEW_PY = Path(os.environ.get("JMLR_OPENREVIEW_PY_ROOT", ROOT.parent / "openreview-py")).resolve()
+JOURNAL_WEBFIELDS = OPENREVIEW_PY / "openreview" / "journal" / "webfield"
 
 # Journal cannot supply these: they are the venue's own settings and wording.
 REQUIRED_AREAS = ("openreview.json", "email_templates", "message_templates")

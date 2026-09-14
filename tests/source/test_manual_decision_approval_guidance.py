@@ -65,7 +65,7 @@ class Client:
             id="JMLR/Paper7/-/Camera_Ready_Revision",
             edit={"note": {"content": {
                 "pdf": {"description": "Base camera-ready description"},
-                "track_id": {"value": "Regular"},
+
             }}},
         )
         self.posts = []
@@ -102,9 +102,6 @@ class Client:
         self.posted_edits.append(edit)
 
 
-READER_SCOPE = (
-    SITE / "python_scripts/invitations/venue/paper_scoped_action_editor_readers.py"
-)
 
 
 def load_process():
@@ -123,9 +120,6 @@ def load_process():
     source = SOURCE.read_text(encoding="utf-8").replace(
         "# {{PYTHON_SCRIPT_FILE:invitations/venue/post_acceptance/camera_ready_guidance.py}}",
         guidance,
-    ).replace(
-        "# {{PYTHON_SCRIPT_FILE:invitations/venue/paper_scoped_action_editor_readers.py}}",
-        READER_SCOPE.read_text(encoding="utf-8"),
     ).replace("{{PROD_JOURNAL_ID}}", "request")
     journal = Journal()
     openreview = SimpleNamespace(
@@ -173,7 +167,6 @@ def test_decline_rejection_and_updated_approval_do_not_touch_camera_guidance(cli
     invoke(client)
 
     assert client.posts == []
-    assert "track_id" in client.camera.edit["note"]["content"]
 
 
 def test_generated_paper_scoped_approval_invitation_owns_the_callback():

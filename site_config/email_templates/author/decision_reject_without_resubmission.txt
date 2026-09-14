@@ -4,7 +4,7 @@ We are sorry to inform you that your {short_name} submission "{submission_number
 
 To read the decision, please follow this link: {paper_url}
 
-This decision is terminal for this manuscript in {short_name}. No Resubmission action will be available, and a linked JMLR resubmission of this manuscript will not be accepted.
+This decision does not encourage resubmission of this manuscript. A linked resubmission is not permitted unless the approved rejection decision permits it. Please follow the Action Editor's decision comments and contact the Editors-in-Chief if clarification is needed.
 
 For more details and guidelines on the {short_name} review process, visit {website}.
 

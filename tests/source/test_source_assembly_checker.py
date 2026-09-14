@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "journal_classical_source_assembly_checker",
-    ROOT / "scripts/check_source_assembly.py",
+    "jmlr_openreview_source_assembly_checker",
+    ROOT / "tests/check_source_assembly.py",
 )
 assert SPEC and SPEC.loader
 checker = importlib.util.module_from_spec(SPEC)

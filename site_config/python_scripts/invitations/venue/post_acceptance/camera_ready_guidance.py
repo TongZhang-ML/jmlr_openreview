@@ -15,9 +15,7 @@ def apply_camera_ready_guidance(client, journal, submission, decision):
         journal.get_camera_ready_revision_id(number=submission.number),
         'Camera-ready JMLR setup did not become ready.',
     )
-    current_track = revision.edit.get('note', {}).get('content', {}).get('track_id')
     current_description = revision.edit['note']['content']['pdf'].get('description')
-    revision.edit.get('note', {}).get('content', {}).pop('track_id', None)
     fields = get_camera_ready_template_fields(client, journal, submission, decision)
     author_guidelines_url = journal.get_website_url(
         'camera_ready_author_guidelines'
@@ -30,7 +28,7 @@ def apply_camera_ready_guidance(client, journal, submission, decision):
     pdf_field['description'] = build_author_camera_ready_description(
         base_description, author_guidelines_url, dates_block
     )
-    if current_track is None and current_description == pdf_field['description']:
+    if current_description == pdf_field['description']:
         return
     client.post_invitation_edit(
         invitations=journal.get_meta_invitation_id(),

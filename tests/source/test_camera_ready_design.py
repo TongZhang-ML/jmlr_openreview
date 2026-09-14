@@ -15,7 +15,8 @@ def test_camera_ready_design_owns_the_reduced_author_material_contract():
     assert "Final PDF | Required" in design
     assert "Supplementary material | Optional" in design
     assert "contains only the two material fields above" in design
-    assert "no separate code upload, required source archive, video field, or OSS-specific material field" in compact
+    assert "All tracks, including OSS, use this same form" in compact
+    assert "optional ZIP supplement for software; a software upload is not required" in compact
     assert "submission metadata, not a third camera-ready material field" in compact
     assert "final publication author list" not in lowered
     assert "reorder" not in lowered
@@ -39,12 +40,12 @@ def test_messages_link_to_forms_that_own_exact_paper_metadata():
     assert "sample_or.tex" in design
     assert "\\jmlropenreviewdates{...}" in design
     assert "same JMLR format\ninstructions and configured Author Guidelines given to the author" in design
-    assert "website_urls.camera_ready_author_guidelines" in design
     assert "https://www.jmlr.org/format/authors-guide.html" in design
-    assert "own the general formatting rules for authors and Action Editors" in compact
-    assert "JmlrOrg/jmlr-style-file` repository owns these assets" in compact
+    assert "describe the general formatting rules for authors and Action Editors" in compact
+    assert "https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/jmlr_or.sty" in design
+    assert "https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/sample_or.tex" in design
     assert (
-        "Camera Ready Revision form links the Guide, canonical style, "
+        "Camera Ready Revision form. It links the Guide, canonical style, "
         "and canonical sample"
     ) in compact
     assert "Camera Ready Verification form repeats the exact dates" in compact

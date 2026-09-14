@@ -1,0 +1,18 @@
+Dear Editors-in-Chief,
+
+Please review the annual AE assignment refresh in the JMLR repository's EIC guide:
+docs/roles/editors-in-chief.md#annual-assignment-refresh
+
+Review completed assignments on finally accepted, rejected, desk-rejected,
+withdrawn, or retracted papers. Use the approved archive procedure only after
+reviewing its preview and explicitly confirming the changes. Unfinished papers,
+including papers awaiting camera-ready completion, must carry over.
+
+Archiving releases capacity under the default quota of 12 non-archived AE
+assignments; it does not reset every AE to 12 new papers for the year. Balance
+work against the approximate annual planning target in the AE guide, while
+accounting for carry-over work and returning resubmissions. The separate
+four-active-undecided-paper gate still applies to ordinary batch matching.
+
+This is an EIC task; individual AEs do not need to run the refresh. This reminder
+has not archived assignments or changed any papers.

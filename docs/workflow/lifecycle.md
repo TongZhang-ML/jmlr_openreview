@@ -1,82 +1,70 @@
 # JMLR OpenReview Lifecycle
 
-This page summarizes the workflow states and role handoffs for JMLR submissions
-in OpenReview.
+JMLR uses native OpenReview Journal actions for submission, assignment, review,
+decision, and camera-ready verification. JMLR supplies its forms and publication
+guidance; administrators operate matching and production through scripts.
 
-## Main Stages
+## Roles
 
-| Stage | Primary Roles | Expected Behavior |
+Each role guide owns its day-to-day instructions. The table summarizes who
+acts at each stage; use the linked guides for permissions and detailed actions.
+
+| Role | Main responsibilities | Instructions |
 | --- | --- | --- |
-| Submission | Authors, Editors-in-Chief | Authors use OpenReview's multi-profile author picker, choose Regular or a currently open managed track, upload the PDF and optional supplement, and provide the required submission metadata. Every track may also provide one optional structured project or repository `code` URL. Authors are not required to recommend Action Editors. |
-| Action Editor assignment | Action Editors | Ordinary papers enter the periodic track-aware batch. Editors-in-Chief use the standard Edge Browser only for exceptional immediate reassignment or a case missed by batching. |
-| Review assignment | Action Editors, Reviewers | Action Editors invite or assign reviewers, manage reviewer availability, and monitor review completion. |
-| Review and decision | Reviewers, Action Editors, Editors-in-Chief, Authors | Reviewers submit reviews. Action Editors prepare recommendations or decisions according to the visible paper stage and available forms. Authors see released decisions and allowed follow-up actions. |
-| Resubmission | Authors, Action Editors | A rejected paper may have a linked resubmission path when the decision permits it. The new paper inherits its predecessor's actual track, immediately attempts previous-AE continuity, then falls back to the shared track-aware batch; previous reviewers are not reassigned. |
-| Camera ready | Authors, Action Editors | Accepted papers move through the shared camera-ready revision and verification path: final PDF required and one PDF-or-ZIP supplement optional for every track. Verification creates the final OpenReview record, which stays restricted to the Editors-in-Chief, the paper's Action Editor, its reviewers, and its authors. |
-| JMLR website handoff | Production Editors | Acceptance creates private `Ready` state. Production Editors use Ready and Published tabs, download final files from the accepted root, publish on the JMLR website manually, and change that same state edge to `Published`. |
+| Author | Submit, revise or resubmit, and upload camera-ready files. | [Author guide](../roles/authors.md) |
+| Reviewer | Review assigned papers and respond to review tasks. | [Reviewer guide](../roles/reviewers.md) |
+| Action Editor (AE) | Approve review, assign reviewers, decide, and verify camera-ready files. A replacement AE also handles linked prior-round materials. | [AE guide](../roles/action-editors.md) |
+| Editor-in-Chief (EIC) | Oversee papers across the journal, manage editorial roles and assignments, and review matching proposals. | [EIC guide and visibility rules](../roles/editors-in-chief.md) |
+| Production Editor (PE) | List and export accepted files and metadata, then publish through the existing JMLR website process. | [PE guide](../roles/production-editors.md) |
 
-## Main actions
+Matching operators use the [matching script](operations.md#action-editor-matching)
+with an authorized account. PEs use the
+[production script](operations.md#production-editors) with their own accounts.
+Neither operation requires a custom JMLR console.
 
-| Visible Action Or State | Rule |
+## Stages
+
+| Stage | Workflow |
 | --- | --- |
-| Revision | Edits the existing submission record while the native author action is available; it does not create a new paper or change the immutable track or previous-paper link. |
-| Withdrawal | Before acceptance, authors may use the visible native action, confirm the withdrawal policy for all co-authors, and move the paper to Withdrawn. OpenReview closes paper actions and notifies the handling AE and assigned reviewers. |
-| Linked resubmission | Starts from New Submission after a rejection that explicitly permits it. It creates a new paper and forum linked to the immediate predecessor. |
-| Periodic AE batch | Gives matching a binary same-track preference while Journal retains global availability, conflicts, matching, and deployment. Cross-track assignment remains possible. |
-| Exceptional AE reassignment | Uses the standard Edge Browser after the current assignment is removed. |
-| Immediate previous-AE continuity | Reuses the previous Action Editor when current base membership and conflict checks pass; it does not reuse reviewers. |
-| Submit review | Collects review content from assigned reviewers and applies the configured visibility rules. |
-| Decision | Releases the editorial outcome and follow-up actions allowed for the paper state. |
-| Camera-ready revision | Collects the shared final PDF and optional PDF-or-ZIP supplement after acceptance. See [Camera-Ready Revision](actions/camera-ready-revision.md). |
-| Production handoff | Acceptance creates one private state edge labeled `Ready`; **Mark published** updates that same edge id to `Published`. The [Publication](actions/publication.md) page owns classification, permissions, failure behavior, metadata separation, and retraction handling. |
-| Accepted-paper retraction | Uses the separate author request and EIC approval workflow after acceptance; it is not Withdrawal or Revision. See [Accepted-paper retraction](actions/retraction.md). |
+| Submission | Authors submit a PDF, author profiles, and a native Track selection. Code URL, cover letter, and supplement are optional. After submission, authors may optionally recommend up to three AEs through a separate native page; assignment does not wait for recommendations. |
+| AE assignment | A maintainer prepares and runs native batch matching through the [matching script](assignment-pages.md#periodic-action-editor-batch). An EIC reviews the proposal and explicitly deploys it. |
+| Review | The handling AE uses native Review Approval and reviewer assignment. The target is three reviewers; JMLR makes Decision available after one active review. |
+| Decision | The AE chooses Accept as is, Accept with minor revision, or Reject. Automatic EIC approval remains configurable. See [Decision](actions/decision.md). |
+| Resubmission | Authors create a new submission and enter the native previous-submission URL. The batch script normally reserves the [previous AE](assignment-pages.md#returning-resubmissions); assignment shares the previous submission, reviews, and decision through Journal. |
+| Camera ready | Authors upload the final PDF and optional PDF-or-ZIP supplement. The AE verifies the JMLR formatting and publication metadata. |
+| Website publication | PEs use the [production script](actions/publication.md) to list accepted papers and download final files and metadata. Publication on jmlr.org is manual. |
 
-Detailed assignment-page behavior is described in [Assignment Pages And Buttons](assignment-pages.md).
-Detailed action behavior is summarized in [Action Inventory](action-inventory.md)
-and the pages under [Detailed Actions](../index.md#detailed-actions).
+## Submission and resubmission rules
 
-## Product And OpenReview Terms
+- All authors must have OpenReview profiles and appear in the author list.
+- Native `track` classifies submissions as Regular, OSS, or Award. Tracks are
+  configured in Journal settings; each AE has one track. There is no dynamic
+  open/close registry or Previous track choice.
+- A resubmission uses New Submission and
+  `previous_JMLR_submission_url`. Authors select the appropriate native track;
+  JMLR does not automatically inherit the old track or immediately assign its AE.
+- A linked resubmission is permitted only after the previous paper has a
+  released, approved `Reject` decision with `resubmission_of_major_revision`
+  checked. An unchecked rejection, desk rejection, pending decision, acceptance,
+  withdrawal, or missing decision does not qualify. Automatic EIC approval
+  counts as approval.
+- The server checks this rule before creating a linked submission. Author
+  Revision uses native Journal defaults, without an additional JMLR
+  previous-paper-link rule. AEs may check eligibility during handling.
+- A rejected submission request creates no paper and returns an explanation
+  asking the author to obtain encouragement in the approved rejection decision
+  or contact the EICs. Service failures must not be treated as permission.
+- This check cannot identify a previously rejected manuscript submitted without
+  its previous-paper link. Authors must disclose prior JMLR submissions.
+- The new handling AE needs access to the previous manuscript, reviews, and
+  decision. Prior confidential fields, supplementary material, reviewer
+  identities, and automatic reviewer reuse are not JMLR requirements.
+- JMLR accepts native Journal behavior for EIC visibility, linked-paper
+  authorization, and access retained by an AE after reassignment.
+- Review is single blind: editor and reviewer access to author identity follows
+  native Journal; author access to editorial identities follows its configured
+  anonymity settings.
 
-Most lifecycle docs use product terms such as paper page, task, assignment,
-record, role, and visibility. See [OpenReview Model](openreview-model.md) for
-the platform terms that may appear in source review or troubleshooting.
-
-## Submission And Resubmission Rules
-
-- New submissions must include the required paper metadata, all authors through
-  OpenReview's profile picker, a track, and a PDF. The optional
-  supplement is limited to 10 MB. The structured `code` URL, cover letter, and
-  supplement are optional for every track.
-- `track_id` is the immutable OpenReview classification. The optional
-  structured `code` URL is preserved through ordinary revisions, but does not
-  classify a paper and is not a track-level website URL.
-- JMLR review is single blind. Editors and reviewers can see author identities;
-  authors must not see reviewer identities or hidden editorial assignment
-  details.
-- Resubmissions use the normal New Submission editor to create a new paper and
-  forum. The author selects `Previous track` and pastes the exact previous
-  paper URL supplied by the permitted-rejection email. The backend validates
-  the link and permission, then stores the predecessor's actual track before
-  continuity runs. A closed managed track remains valid for this inheritance,
-  but is not offered for an ordinary new paper.
-- A linked resubmission retains Journal's native
-  `previous_JMLR_submission_url` as its sole predecessor field. JMLR adds no
-  duplicate Markdown projection. The field is absent from later Revision,
-  Camera Ready Revision, and EIC Revision forms. New papers may omit it, and
-  linked papers point only to the immediate predecessor rather than expanding
-  the earlier-paper chain.
-- The JMLR Author Guide owns general camera-ready rules; the public
-  `JmlrOrg/jmlr-style-file` repository owns canonical `jmlr_or.sty` and
-  `sample_or.tex`; the paper form owns links to them and the exact
-  paper-specific `\jmlropenreviewdates{...}` block. Files under
-  `docs/reference/jmlr-style/` are synchronized test mirrors.
-- OSS, Regular, and Award use the same final-PDF and optional-supplement
-  rules. External legacy MLOSS repository and source-archive requirements
-  do not add OpenReview fields or make those optional values mandatory.
-- Paper communication and follow-up actions are visible only to the roles and
-  paper stages that need them.
-
-## Validation
-
-Run `python3 scripts/check_source_assembly.py` and the focused lifecycle pytest
-checks after changing this page.
+Revision edits an existing paper. Withdrawal ends a pre-acceptance submission.
+Resubmission creates a new paper. Retraction is the separate native process for
+an accepted paper. Use the action available for the paper's stage.

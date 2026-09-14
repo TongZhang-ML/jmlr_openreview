@@ -14,7 +14,6 @@ CALLERS = (
     SITE / "python_scripts/invitations/venue/camera_ready_revision/postprocess.py",
     SITE / "python_scripts/invitations/venue/post_acceptance/camera_ready_guidance.py",
     SITE / "python_scripts/invitations/venue/review_approval/process.py",
-    SITE / "python_scripts/invitations/venue/submission/postprocess.py",
 )
 MARKER = "{{PYTHON_SCRIPT_FILE:invitations/venue/native_setup_wait.py}}"
 
@@ -36,7 +35,7 @@ def load_helper():
 
 def test_one_shared_helper_owns_all_native_setup_polling():
     assert HELPER.is_file()
-    assert len(CALLERS) == 5
+    assert len(CALLERS) == 4
     for caller in CALLERS:
         source = caller.read_text(encoding="utf-8")
         assert MARKER in source

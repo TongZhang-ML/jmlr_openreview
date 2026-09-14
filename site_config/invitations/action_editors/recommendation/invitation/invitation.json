@@ -1,0 +1,3 @@
+{
+  "preprocess": "{{PYTHON_SCRIPT_JSON:invitations/venue/ae_recommendation/preprocess.py}}"
+}
