@@ -1,0 +1,24 @@
+{
+  "signatures": ["JMLR/Editors_In_Chief"],
+  "readers": ["JMLR/Editors_In_Chief"],
+  "writers": ["JMLR"],
+  "note": {
+    "signatures": ["JMLR/Editors_In_Chief"],
+    "readers": ["JMLR/Editors_In_Chief"],
+    "writers": ["JMLR"],
+    "content": {
+      "title": {"value": "Prepare Action Editor batch"},
+      "batch_label": {
+        "order": 1,
+        "description": "Unique label for the native matching configuration. Preparation includes all currently active, unassigned papers after desk triage and immediate continuity.",
+        "value": {"param": {"type": "string", "regex": "[A-Za-z0-9][A-Za-z0-9_-]{0,79}"}}
+      },
+      "confirmation": {
+        "order": 2,
+        "description": "Warning: coordinate with other Editors-in-Chief so only one EIC prepares a batch. Submit this request once, then wait until its status is Prepared, Failed, or Blocked. Do not submit another preparation while this request is Pending, Running, or uncertain. Preparation does not run the matcher or deploy assignments. Only a Prepared result authorizes the reported native configuration: Run Matcher, inspect, and separately Deploy.",
+        "value": {"param": {"type": "string", "enum": ["Desk triage is complete; prepare currently unassigned papers"], "input": "radio"}}
+      },
+      "status": {"value": "Pending"}
+    }
+  }
+}

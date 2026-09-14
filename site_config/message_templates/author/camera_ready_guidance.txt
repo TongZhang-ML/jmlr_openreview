@@ -1,0 +1,16 @@
+{base_description}
+
+Official JMLR Author Guidelines:
+{author_guidelines_url}
+For this OpenReview workflow, the paper-specific instructions below govern wherever they differ from the general guide.
+
+OpenReview-specific JMLR style file:
+https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/jmlr_or.sty
+
+OpenReview sample document:
+https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/sample_or.tex
+
+JMLR LaTeX metadata:
+Use the style and paste this paper-specific metadata block exactly as shown:
+
+{dates_block}

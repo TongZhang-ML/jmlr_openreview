@@ -1,0 +1,7 @@
+{
+  "id": "JMLR/-/Prepare_Action_Editor_Batch",
+  "readers": ["JMLR/Editors_In_Chief"],
+  "writers": ["JMLR"],
+  "invitees": ["JMLR/Editors_In_Chief"],
+  "signatures": ["JMLR"]
+}

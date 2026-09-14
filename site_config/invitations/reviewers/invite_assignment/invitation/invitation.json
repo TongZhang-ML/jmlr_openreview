@@ -1,0 +1,13 @@
+{
+  "edge": {
+    "signatures": {
+      "param": {
+        "items": [
+          {"value": "JMLR", "optional": true},
+          {"value": "JMLR/Editors_In_Chief", "optional": true},
+          {"prefix": "JMLR/Paper${{3/head}/number}/Action_Editor_", "optional": true}
+        ]
+      }
+    }
+  }
+}

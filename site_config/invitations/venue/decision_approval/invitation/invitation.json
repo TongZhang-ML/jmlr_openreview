@@ -1,0 +1,17 @@
+{
+  "postprocesses": [],
+  "content": {
+    "process_script": {
+      "value": "{{PYTHON_SCRIPT_JSON:invitations/venue/decision_approval/process.py}}"
+    }
+  },
+  "edit": {
+    "invitation": {
+      "postprocesses": [
+        {
+          "script": "{{PYTHON_SCRIPT_JSON:invitations/venue/decision_approval/postprocess.py}}"
+        }
+      ]
+    }
+  }
+}

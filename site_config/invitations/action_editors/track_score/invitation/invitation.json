@@ -1,0 +1,7 @@
+{
+  "id": "JMLR/Action_Editors/-/Track_Score",
+  "readers": ["JMLR", "JMLR/Editors_In_Chief"],
+  "writers": ["JMLR"],
+  "invitees": ["JMLR"],
+  "signatures": ["JMLR"]
+}

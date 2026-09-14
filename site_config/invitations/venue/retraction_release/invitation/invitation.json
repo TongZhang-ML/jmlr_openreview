@@ -1,0 +1,15 @@
+{
+  "edit": {
+    "invitation": {
+      "edit": {
+        "note": {
+          "readers": [
+            "JMLR/Editors_In_Chief",
+            "JMLR/Paper${5/content/noteNumber/value}/Action_Editors",
+            "JMLR/Paper${5/content/noteNumber/value}/Authors"
+          ]
+        }
+      }
+    }
+  }
+}

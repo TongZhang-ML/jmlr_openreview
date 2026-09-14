@@ -1,0 +1,59 @@
+# Decision
+
+The available decision action depends on the paper stage and whether an Action
+Editor has been assigned.
+
+Released private Decisions are readable by EICs and the paper's Action Editors,
+Reviewers and Authors. Venue-wide AE membership alone does not grant access.
+The release invitation overlay and live unrelated-AE/continuity tests enforce
+this paper-scoped boundary.
+
+## Before review
+
+| Situation | Who acts | What happens |
+| --- | --- | --- |
+| No Action Editor has been assigned | EIC | `Desk Rejection` records brief reasons and ends the submission. No second approval is required. |
+| An Action Editor has just been assigned | Handling AE | Review Approval offers `Appropriate for Review` or `Desk Reject`. The first starts reviewer assignment. The second sends the recommendation for EIC approval. |
+
+Automatic desk-rejection approval is enabled by default. When it is disabled,
+an EIC approves or declines the AE recommendation from Pending Tasks. Declining
+returns the paper to the normal review path. Authors receive the standard
+`Review Approval edited` notice that the submission is appropriate for review,
+but not a terminal decision message or the handling AE's real identity.
+
+## After reviews
+
+The Decision form becomes available after one submitted active review, for
+both first submissions and linked resubmissions.
+
+Reviewer assignment still aims for three reviewers. The handling AE or an EIC
+may submit the Decision when the paper state allows it.
+
+| Outcome | What authors can do next |
+| --- | --- |
+| `Accept as is` | Complete Camera Ready Revision. |
+| `Accept with minor revision` | Make the requested changes, explain them in an Official Comment, and complete Camera Ready Revision. Reviewers do not re-review the paper. |
+| `Reject` | The submission ends without a resubmission action. |
+| `Reject with encouragement to resubmit` | Start a native `New Submission`, select `Previous track`, and paste the email's exact previous-paper URL into `Previous JMLR submission URL`. The email names the inherited track for context. |
+
+Automatic decision approval is also enabled by default. When it is disabled,
+the normal EIC Decision Approval task remains available. An EIC-authored
+Decision always uses that approval task.
+
+Submitting a Decision sends the submitter the standard `Decision posted`
+acknowledgement with the exact paper and decision-note link. Approval sends the
+assigned Action Editor a `Decision approved` notice. Because JMLR keeps paper
+records private, that notice says the decision is available to the paper's
+authors and assigned reviewers; it must never say that the decision is public.
+Neither notice broadens paper access or identifies the handling Action Editor
+to authors.
+
+## After acceptance
+
+Authors see the active Camera Ready Revision action and its deadline. The paper
+remains marked `Decision pending for JMLR` until Camera Ready Verification
+creates the final restricted OpenReview record.
+
+Decision release also makes the appropriate reviewer-rating and editorial
+follow-up actions available. Reviewer ratings are internal editorial
+information and do not change the author-facing decision.

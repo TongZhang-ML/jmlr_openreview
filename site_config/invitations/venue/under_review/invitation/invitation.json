@@ -1,0 +1,19 @@
+{
+  "process": "{{PYTHON_SCRIPT_JSON:invitations/venue/under_review/process.py}}",
+  "edit": {
+    "readers": [
+      "JMLR",
+      "JMLR/Action_Editors",
+      "JMLR/Paper${2/note/number}/Reviewers",
+      "JMLR/Paper${2/note/number}/Authors"
+    ],
+    "note": {
+      "readers": [
+        "JMLR",
+        "JMLR/Paper${2/number}/Action_Editors",
+        "JMLR/Paper${2/number}/Reviewers",
+        "JMLR/Paper${2/number}/Authors"
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "content": {
+    "process_script": {
+      "value": "{{PYTHON_SCRIPT_JSON:invitations/venue/official_comment/process.py}}"
+    }
+  }
+}

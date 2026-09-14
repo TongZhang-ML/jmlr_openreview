@@ -1,0 +1,13 @@
+{
+  "id": {"param": {"withInvitation": "JMLR/-/Publication_State", "optional": true}},
+  "readers": ["JMLR/Editors_In_Chief", "JMLR/Production_Editors"],
+  "writers": ["JMLR/Editors_In_Chief", "JMLR/Production_Editors"],
+  "signatures": {"param": {"items": [
+    {"value": "JMLR", "optional": true},
+    {"value": "JMLR/Editors_In_Chief", "optional": true},
+    {"value": "JMLR/Production_Editors", "optional": true}
+  ]}},
+  "head": {"param": {"type": "note", "withInvitation": "JMLR/-/Submission"}},
+  "tail": {"param": {"type": "group", "const": "JMLR"}},
+  "label": {"param": {"enum": ["Ready", "Published"]}}
+}

@@ -1,0 +1,9 @@
+{
+  "id": {"param": {"withInvitation": "JMLR/-/Publication_Metadata", "optional": true}},
+  "readers": ["JMLR/Editors_In_Chief", "JMLR/Production_Editors"],
+  "writers": ["JMLR"],
+  "signatures": ["JMLR"],
+  "head": {"param": {"type": "note", "withInvitation": "JMLR/-/Submission"}},
+  "tail": {"param": {"type": "group", "const": "JMLR"}},
+  "label": {"param": {"regex": "^.+$"}}
+}

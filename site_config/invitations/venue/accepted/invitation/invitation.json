@@ -1,0 +1,13 @@
+{
+  "edit": {
+    "readers": [
+      "{{PROD_JOURNAL_ID}}",
+      "{{PROD_JOURNAL_ID}}/Paper${{2/note/id}/number}/Action_Editors",
+      "{{PROD_JOURNAL_ID}}/Paper${{2/note/id}/number}/Reviewers",
+      "{{PROD_JOURNAL_ID}}/Paper${{2/note/id}/number}/Authors"
+    ]
+  },
+  "postprocesses": [
+    {"script": "{{PYTHON_SCRIPT_JSON:invitations/venue/accepted/postprocess.py}}"}
+  ]
+}

@@ -1,0 +1,17 @@
+Dear {{{{fullname}}}},
+
+We are sorry to inform you that your {short_name} submission "{submission_number}: {submission_title}" has been rejected, with encouragement to resubmit a substantially revised version to {short_name}.
+
+You can read the decision on the previous paper's forum:
+
+{paper_url}
+
+To resubmit, open the JMLR homepage and start a New Submission:
+
+{homepage_url}
+
+The inherited track is {track_name}. Select "Previous track" and paste the exact previous-paper link shown above into the "Previous JMLR submission URL" field. This connects the revision to the previous paper, preserves that track, and returns it to the previous Action Editor when possible. Please address the requested changes described in the Action Editor's decision comments.
+
+For more details and guidelines on the {short_name} review process, visit {website}.
+
+The JMLR Editors-in-Chief
