@@ -6,7 +6,7 @@ Please open the paper forum and use the Camera Ready Revision action:
 
 {{SITE_URL}}/forum?id={submission_id}
 
-Submit the revised camera-ready material by {camera_ready_duedate}. The requested changes are described in the Action Editor's decision comments. The Action Editor alone will verify these changes; the paper will not return to reviewers for re-review.
+Submit the revised camera-ready material within {camera_ready_period_length} weeks, by {camera_ready_duedate}. The requested changes are described in the Action Editor's decision comments. The Action Editor alone will verify these changes; the paper will not return to reviewers for re-review.
 
 Upload the revised final PDF and, if applicable, one supplementary PDF or ZIP file.
 

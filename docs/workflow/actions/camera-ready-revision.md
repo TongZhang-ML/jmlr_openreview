@@ -10,6 +10,10 @@ before the final restricted OpenReview record is created.
 | Final PDF | Required for every track. Upload the final JMLR manuscript. |
 | Supplementary material | Optional for every track. Upload at most one PDF or ZIP file. |
 
+The acceptance notice gives the due date for the camera-ready PDF. The
+current schedule gives authors four weeks. Authors can still upload after
+the due date and may receive overdue reminders.
+
 The camera-ready form contains only the two material fields above. Revision
 summaries and correction requests use Official Comment rather than another form
 field. All tracks, including OSS, use this same form. Authors may use the
@@ -20,37 +24,45 @@ metadata, not a third camera-ready material field. It is available to every
 track and need not appear in the final PDF or supplement. See
 [Publication](publication.md) for the website export.
 
-Authors prepare the final PDF with the canonical OpenReview-specific
-[`jmlr_or.sty`](https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/jmlr_or.sty)
-and may start from the canonical
-[`sample_or.tex`](https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/sample_or.tex).
+Prepare the final PDF with `jmlr2e.sty`. JMLR provides the style file and
+`sample.tex` on its [Formatting Templates page](https://www.jmlr.org/format/format.html#template-section).
 
 The official [JMLR Author Guidelines](https://www.jmlr.org/format/authors-guide.html)
 describe the general formatting rules for authors and Action Editors.
-For paper-specific instructions, open the Camera Ready Revision form. It links
-the Guide, canonical style, and canonical sample, then provides the exact paper-specific
-`\jmlropenreviewdates{...}` block. The Camera Ready Verification form repeats
-the exact dates, publication identifier, footer URL, and generated block for the
-Action Editor's rendered-result check. Where the general page differs from the
-paper-specific OpenReview instructions, the paper form governs.
+Open **Camera Ready Revision** for the exact `\jmlrheading{...}` and
+`\editor{...}` commands. The form links to JMLR's Formatting Templates and
+Author Guidelines. **Camera Ready Verification** gives the Action Editor
+the same dates, publication identifier, footer URL, and commands to check
+against the PDF. Follow the paper-specific instructions where they differ
+from the general guidelines.
 
-The generated block supplies the submitted, revised, and accepted dates, the
-JMLR publication identifier, and the metadata needed for the JMLR first-page
-heading, page range, and footer. Author names and affiliations remain ordinary
-manuscript content.
+Keep the sample’s `lastpage` package. Before `\maketitle`, replace the
+sample heading and editor commands with the ones from the form. These print
+the submitted, revised, and published dates, publication ID, page range,
+footer, and handling editor’s name. Compile twice so the PDF shows the final page number.
 
-The date provenance is the same for every role and every number of linked
-resubmissions:
+The same date rules apply to first submissions and linked resubmissions.
 
 - **Submitted** is the creation date of the oldest submission reached by
   following each `previous_JMLR_submission_url`.
 - **Revised** is the creation date of the current submission round. On a
   first-round acceptance it is therefore the same as **Submitted**.
 - **Accepted** is the date of the final accepted decision for the current
-  round. It is not the camera-ready upload date.
+  round.
+- **Published** in the PDF is the calendar month after acceptance. A March
+  2026 acceptance prints as `Published 4/26`, whatever day the final PDF
+  is uploaded. A December 2026 acceptance prints as `Published 1/27`.
+  The heading, volume, copyright year, and footer URL follow the publication
+  year. The paper identifier uses the two-digit publication year and the last
+  five digits of the submission number, padded with zeros. For example, paper
+  42 accepted in December 2026 has ID `27-00042` in volume 28.
 
-The author and Action Editor forms display the same values. Production Editors
-receive them in `publication.json` when downloading the accepted paper with the
+If a previous-round link is invalid or a linked submission cannot be retrieved,
+the workflow reports an error before generating the heading or publication
+metadata. Correct the link or restore access, then retry the failed step.
+
+The author and Action Editor forms display the same dates. Production Editors
+receive the submitted, revised, and accepted dates in `publication.json` when downloading the accepted paper with the
 [production script](../operations.md#production-editors).
 
 ## Decision-Specific Instructions
@@ -70,21 +82,17 @@ or public readers.
 The Action Editor checks the latest uploaded PDF against the same JMLR format
 instructions and configured Author Guidelines given to the author:
 
-- uses `jmlr_or.sty`;
-- contains the exact paper-specific `\jmlropenreviewdates{...}` block displayed
-  in the verification form;
+- uses `jmlr2e.sty`;
+- uses the heading and editor commands displayed in the verification form;
 - renders the displayed volume, year, submitted date, revised date, published
   date, publication identifier, `1–last page` range, and paper-specific JMLR
   URL;
 - renders the JMLR copyright and CC-BY 4.0 footer;
-- does not render an Editor line.
+- renders the handling Action Editor’s name on the Editor line.
 
-The paper-specific JMLR URL is the publication attribution URL, not the
-optional project or repository URL. The verification check derives its expected
-`/papers/v<volume>/<paper_id>.html` path from the same generated volume and
-publication identifier used in the PDF. It permits only the established
-HTTP/HTTPS and `www` redirect variants and does not rely on a visual comparison
-for URL identity.
+Check the footer URL against the one shown in the verification form. It points
+to the paper’s JMLR page at `/papers/v<volume>/<paper_id>.html`. The optional
+project or repository URL serves a different purpose.
 
 Regular, OSS, and Award papers use these same PDF format and verification
 rules. OSS does not add an MLOSS label to the PDF. Requirements on the

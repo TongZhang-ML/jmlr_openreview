@@ -8,9 +8,10 @@ permitted editorial role.
 | --- | --- |
 | Rating | Required enum: `Exceeds expectations`, `Meets expectations`, or `Falls below expectations`. |
 
-Reviewer ratings support Top Reviewer recognition and internal editorial
-quality tracking. The standard Rating action defines its schema, availability,
-and workflow transition. JMLR adds no fork or additional rating fields.
+Reviewer ratings help editors track review quality.
+Journal supplies the Rating form and its permissions.
+JMLR opens rating when the paper reaches its expected reviewer count.
+[When rating starts](review.md#after-a-review-is-submitted)
 
 ## Visibility And Side Effects
 

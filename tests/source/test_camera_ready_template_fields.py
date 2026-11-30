@@ -1,7 +1,7 @@
 """Unit coverage for the JMLR-owned camera-ready metadata helper."""
 
 import datetime
-import hashlib
+import pytest
 from types import SimpleNamespace
 from pathlib import Path
 
@@ -26,47 +26,81 @@ def millis(year, month, day):
 
 
 def note(note_id, number, created, previous=None):
-    content = {}
+    content = {"authors": {"value": ["Jane O’Brien", "Alex A&B"]}}
     if previous:
         content["previous_JMLR_submission_url"] = {
             "value": f"https://openreview.net/forum?id={previous}"
         }
     return SimpleNamespace(
-        id=note_id, number=number, cdate=created, tcdate=created, content=content
+        id=note_id, forum=note_id, domain="JMLR", number=number, cdate=created, tcdate=created, content=content
     )
+
+
+def camera_ready_context(current, ancestors=(), members=("~Handling_Editor1",)):
+    paper_group = f"JMLR/Paper{current.number}/Action_Editors"
+    profile = SimpleNamespace(content={"names": [
+        {"fullname": "Earlier Name"},
+        {"fullname": "Renée D_Example", "preferred": True},
+    ]})
+    client = SimpleNamespace(
+        get_group=lambda group_id: {paper_group: SimpleNamespace(members=list(members))}[group_id],
+        get_profile=lambda profile_id: {"~Handling_Editor1": profile}[profile_id],
+        get_note=lambda note_id: {note.id: note for note in ancestors}[note_id],
+    )
+    journal = SimpleNamespace(
+        short_name="JMLR",
+        get_action_editors_id=lambda number: f"JMLR/Paper{number}/Action_Editors",
+    )
+    return client, journal
 
 
 def test_fields_follow_submission_chain_and_pad_paper_number():
     original = note("original", 17, millis(2024, 5, 2))
     current = note("current", 6727, millis(2026, 3, 9), previous="original")
     decision = SimpleNamespace(cdate=millis(2026, 8, 15), tcdate=millis(2026, 8, 15))
-    client = SimpleNamespace(get_note=lambda note_id: {"original": original}[note_id])
-    journal = SimpleNamespace(short_name="JMLR")
+    decision.signatures = ["JMLR/Editors_In_Chief"]
+    client, journal = camera_ready_context(current, [original])
 
     assert get_camera_ready_template_fields(client, journal, current, decision) == {
         "camera_ready_submitted": "5/24",
         "camera_ready_revised": "3/26",
         "camera_ready_accepted": "8/26",
         "camera_ready_accepted_year": 2026,
+        "camera_ready_publication_year": 2026,
+        "camera_ready_published": "9/26",
         "camera_ready_volume": 27,
+        "camera_ready_editor": "Renée D_Example",
         "camera_ready_publication_id": "26-06727",
         "camera_ready_public_url": "https://www.jmlr.org/papers/v27/26-06727.html",
         "camera_ready_dates_block": (
-            "\\jmlropenreviewdates{\n"
-            "  submitted = {5/24},\n"
-            "  revised = {3/26},\n"
-            "  accepted = {8/26},\n"
-            "  paperid = {26-06727}\n"
-            "}"
+            r"\jmlrheading{27}{2026}{1-\pageref{LastPage}}"
+            r"{5/24; Revised 3/26}{9/26}{26-06727}{Jane O’Brien and Alex A\&B}"
+            "\n"
+            r"\editor{Renée D\_Example}"
         ),
     }
+
+
+@pytest.mark.parametrize("accepted_month,published", [(1,"2/26"), (2,"3/26"), (11,"12/26"), (12,"1/27")])
+def test_printed_publication_month_follows_acceptance(accepted_month, published):
+    current = note("paper", 17, millis(2025, 12, 1))
+    client, journal = camera_ready_context(current)
+    decision = SimpleNamespace(tcdate=millis(2026, accepted_month, 28))
+    fields = get_camera_ready_template_fields(client, journal, current, decision)
+    volume = 28 if accepted_month == 12 else 27
+    year = 2027 if accepted_month == 12 else 2026
+    assert fields["camera_ready_accepted"] == f"{accepted_month}/26"
+    assert fields["camera_ready_dates_block"].startswith(rf"\jmlrheading{{{volume}}}{{{year}}}")
+    paper_id = "27-00017" if accepted_month == 12 else "26-00017"
+    assert fields["camera_ready_publication_id"] == paper_id
+    assert f"{{{published}}}{{{paper_id}}}" in fields["camera_ready_dates_block"]
+    assert fields["camera_ready_public_url"].endswith(f"/v{volume}/{paper_id}.html")
 
 
 def test_first_submission_uses_submission_month_as_revised_month():
     current = note("current", 123456, millis(2026, 3, 9))
     decision = SimpleNamespace(cdate=millis(2026, 8, 15), tcdate=millis(2026, 8, 15))
-    client = SimpleNamespace(get_note=lambda _note_id: None)
-    journal = SimpleNamespace(short_name="JMLR")
+    client, journal = camera_ready_context(current)
 
     fields = get_camera_ready_template_fields(client, journal, current, decision)
     assert fields["camera_ready_submitted"] == "3/26"
@@ -74,6 +108,22 @@ def test_first_submission_uses_submission_month_as_revised_month():
     assert fields["camera_ready_accepted_year"] == 2026
     assert fields["camera_ready_volume"] == 27
     assert fields["camera_ready_publication_id"] == "26-23456"
+
+
+@pytest.mark.parametrize("members", [[], ["~Editor_A1", "~Editor_B1"]])
+def test_missing_or_ambiguous_editor_does_not_generate_an_incorrect_credit(members):
+    current = note("current", 42, millis(2026, 3, 9))
+    client, journal = camera_ready_context(current, members=members)
+    with pytest.raises(ValueError, match="handling Action Editor"):
+        get_camera_ready_template_fields(client, journal, current, current)
+
+
+def test_multiple_ae_group_members_use_the_assigned_editor_on_the_submission():
+    current = note("current", 42, millis(2026, 3, 9))
+    current.content["assigned_action_editor"] = {"value": "~Handling_Editor1"}
+    client, journal = camera_ready_context(current, members=["~Other_Editor1", "~Handling_Editor1"])
+    fields = get_camera_ready_template_fields(client, journal, current, current)
+    assert fields["camera_ready_editor"] == "Renée D_Example"
 
 
 def test_previous_link_with_reordered_query_preserves_original_submission_date():
@@ -86,6 +136,38 @@ def test_previous_link_with_reordered_query_preserves_original_submission_date()
     client = SimpleNamespace(get_note=lambda note_id: {"original": original}[note_id])
     result = get_jmlr_submission_dates(client, SimpleNamespace(short_name="JMLR"), current, decision)
     assert result["submitted"] == "5/24"
+
+
+@pytest.mark.parametrize("attribute,value", [("forum","other-root"), ("domain","OtherJournal")])
+def test_previous_link_must_resolve_to_a_submission_root_in_the_same_venue(attribute, value):
+    previous = note("original", 1, millis(2024, 1, 1))
+    setattr(previous, attribute, value)
+    current = note("current", 2, millis(2026, 1, 1), previous="original")
+    client, journal = camera_ready_context(current, [previous])
+    with pytest.raises(ValueError, match="previous submission original"):
+        get_jmlr_submission_dates(client, journal, current, current)
+
+
+def test_unreadable_earlier_round_blocks_metadata_until_lookup_succeeds():
+    original = note("original", 1, millis(2024, 1, 1))
+    middle = note("middle", 2, millis(2025, 1, 1), previous="original")
+    current = note("current", 3, millis(2026, 1, 1), previous="middle")
+    available = {"middle": middle}
+    client = SimpleNamespace(get_note=available.__getitem__)
+    journal = SimpleNamespace(short_name="JMLR")
+    with pytest.raises(RuntimeError, match="previous submission original linked from middle"):
+        get_jmlr_publication_metadata(client, journal, current, current)
+    available["original"] = original
+    assert get_jmlr_publication_metadata(client, journal, current, current)["submitted"] == "1/24"
+
+
+@pytest.mark.parametrize("query", ["noteId=reply", "id=current", "id=one&id=two"])
+def test_invalid_or_cyclic_previous_link_blocks_metadata(query):
+    current = note("current", 3, millis(2026, 1, 1))
+    current.content["previous_JMLR_submission_url"] = {"value": f"https://openreview.net/forum?{query}"}
+    client, journal = camera_ready_context(current)
+    with pytest.raises(ValueError, match="previous submission"):
+        get_jmlr_submission_dates(client, journal, current, current)
 
 
 def test_dates_use_oldest_link_current_round_and_final_acceptance():
@@ -175,7 +257,7 @@ def test_exact_fields_stay_on_jmlr_owned_invitation_descriptions():
 
     assert "camera_ready_dates_block" in author
     assert "{dates_block}" in verification
-    for marker in ("camera_ready_submitted", "camera_ready_revised", "camera_ready_accepted"):
+    for marker in ("camera_ready_submitted", "camera_ready_revised", "camera_ready_published"):
         assert marker in callback
     assert "{paper_url}" in verification
     assert "MESSAGE_TEMPLATE_JSON:ae/camera_ready_verification_checklist.txt" in callback
@@ -194,7 +276,7 @@ def test_consumers_use_shared_identity_fields_without_local_constructors():
         "python_scripts/invitations/venue/post_acceptance/camera_ready_guidance.py"
     ]
     for name in ("python_scripts/invitations/venue/camera_ready_revision/postprocess.py",):
-        assert "camera_ready_accepted_year" in consumers[name]
+        assert "camera_ready_publication_year" in consumers[name]
         assert "camera_ready_volume" in consumers[name]
         assert "camera_ready_publication_id" in consumers[name]
     for source in consumers.values():
@@ -214,30 +296,23 @@ def test_author_guidance_formatter_preserves_exact_paper_specific_instructions()
     description = namespace["build_author_camera_ready_description"](
         "Upload the final PDF.",
         "https://www.jmlr.org/format/authors-guide.html",
-        "\\jmlropenreviewdates{paperid = {26-00007}}",
+        r"\jmlrheading{example}" + "\n" + r"\editor{Casey Editor}",
     )
 
-    assert description.startswith("Upload the final PDF.\n\nOfficial JMLR Author Guidelines:")
-    assert "paper-specific instructions below govern" in description
-    assert (
-        "https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/"
-        "jmlr_or.sty"
-    ) in description
-    assert (
-        "https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/"
-        "sample_or.tex"
-    ) in description
-    assert (
-        "Use the style and paste this paper-specific metadata block exactly as shown:"
-        in description
-    )
-    assert "\\jmlropenreviewdates{paperid = {26-00007}}" in description
+    assert description.startswith("Upload the final PDF.\n\n**Prepare your PDF**")
+    assert "Follow the instructions on this form for any details that differ from the guide." in description
+    assert "https://www.jmlr.org/format/format.html#template-section" in description
+    assert "https://www.jmlr.org/format/authors-guide.html" in description
+    assert "lastpage" in description
+    assert "```latex\n" + r"\jmlrheading{example}" + "\n" + r"\editor{Casey Editor}" + "\n```" in description
     assert "Do not write a manual" not in description
 
 
 def test_ae_verification_guidance_formatter_preserves_the_complete_checklist():
     fields = {
         "camera_ready_accepted_year": 2026,
+        "camera_ready_publication_year": 2026,
+        "camera_ready_published": "9/26",
         "camera_ready_volume": 27,
         "camera_ready_publication_id": "26-00007",
         "camera_ready_dates_block": "DATES BLOCK",
@@ -247,19 +322,17 @@ def test_ae_verification_guidance_formatter_preserves_the_complete_checklist():
     }
 
     template = VERIFICATION_TEMPLATE.read_text()
-    assert hashlib.sha256(template.encode()).hexdigest() == (
-        "c94fb6f7f77acace035d913a66dbac4ad7234e97e45a4267251b739cc3ae29eb"
-    )
     description = template.format(
         recommendation="Accept with minor revision",
         title="Accepted title",
+        editor="Casey Editor",
         author_guidelines_url="https://www.jmlr.org/format/authors-guide.html",
         dates_block=fields["camera_ready_dates_block"],
         volume=fields["camera_ready_volume"],
-        accepted_year=fields["camera_ready_accepted_year"],
+        publication_year=fields["camera_ready_publication_year"],
         submitted=fields["camera_ready_submitted"],
         revised=fields["camera_ready_revised"],
-        accepted=fields["camera_ready_accepted"],
+        published=fields["camera_ready_published"],
         paper_id=fields["camera_ready_publication_id"],
         paper_url="http://jmlr.org/papers/v27/26-00007.html",
     ).rstrip("\n")
@@ -270,10 +343,10 @@ def test_ae_verification_guidance_formatter_preserves_the_complete_checklist():
         "Accepted OpenReview title: Accepted title",
         "DATES BLOCK",
         "Journal of Machine Learning Research 27 (2026)",
-        "Submitted 1/25; Revised 2/26; Published 8/26",
+        "Submitted 1/25; Revised 2/26; Published 9/26",
         "Publication identifier is 26-00007",
         "http://jmlr.org/papers/v27/26-00007.html",
-        "Does not render an Editor line",
+        "Casey Editor",
         "Camera-ready revision summary Official Comment",
     ):
         assert expected in description

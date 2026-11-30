@@ -6,7 +6,7 @@ OWNER = ROOT / "docs/workflow/actions/review.md"
 SUMMARIES = (
     ROOT / "docs/roles/reviewers.md",
     ROOT / "docs/roles/action-editors.md",
-    ROOT / "docs/workflow/action-inventory.md",
+    ROOT / "docs/workflow/site_map.md",
 )
 
 

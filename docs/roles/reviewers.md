@@ -1,14 +1,15 @@
 # Reviewers
 
-Use the native Reviewer Console to find assignments, set availability, and submit
-reviews. Open papers from your reviewer role context.
+Use the Reviewer Console to find assignments, set availability, and submit
+reviews. Open papers from the Reviewer Console.
 
 Complete the JMLR review questions. The review form has no recommendation field
 or review-file upload; editorial outcomes belong to the AE's Decision action.
 
-Assignment limits, pending-review rules, external invitations,
-identity visibility, and review release follow Journal's rules.
-Use a restricted Official Comment to contact the handling editor.
+Journal handles assignment limits, pending reviews, and external invitations.
+On the paper forum, use a restricted **Official Comment** to contact the
+handling editor. The [review guide](../workflow/actions/review.md#after-a-review-is-submitted)
+explains when you can read other reviewers' reports.
 
 ## Reviewer onboarding
 

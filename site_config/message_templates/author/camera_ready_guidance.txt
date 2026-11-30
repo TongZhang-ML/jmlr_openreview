@@ -1,16 +1,13 @@
 {base_description}
 
-Official JMLR Author Guidelines:
-{author_guidelines_url}
-For this OpenReview workflow, the paper-specific instructions below govern wherever they differ from the general guide.
+**Prepare your PDF**
 
-OpenReview-specific JMLR style file:
-https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/jmlr_or.sty
+1. Get the JMLR style file and sample document from [JMLR Formatting Templates](https://www.jmlr.org/format/format.html#template-section). Load `jmlr2e` and `lastpage` in your preamble.
+2. Replace the sample’s heading and editor commands with the two lines below. Put them before `\maketitle`.
+3. Compile twice so the PDF shows the correct last page number.
 
-OpenReview sample document:
-https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/sample_or.tex
-
-JMLR LaTeX metadata:
-Use the style and paste this paper-specific metadata block exactly as shown:
-
+```latex
 {dates_block}
+```
+
+See the [Official JMLR Author Guidelines]({author_guidelines_url}). Follow the instructions on this form for any details that differ from the guide.

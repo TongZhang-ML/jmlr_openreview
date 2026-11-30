@@ -150,9 +150,9 @@ def test_lean_journal_request_baseline_stays_explicit():
 
     assert settings["submission_public"] is False
     assert settings["author_anonymity"] is False
-    assert settings["AE_anonymity"] is True
+    assert settings["AE_anonymity"] is False
     assert settings["reviewer_to_reviewer_anonymity"] is True
-    assert settings["submission_license"] == "CC BY-SA 4.0"
+    assert settings["submission_license"] == "CC BY 4.0"
     assert settings["number_of_reviewers"] == 3
     assert settings["ae_recommendation_period"] == 1
     assert settings["reviewer_assignment_period"] == 1

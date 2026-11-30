@@ -64,7 +64,7 @@ def test_existing_decision_and_review_edits_do_not_repeat_threshold_effects():
 
 def test_adapter_preserves_native_review_side_effects_without_owning_load():
     text = source()
-    for contract in ("journal.get_release_review_id(number=submission.number)",
+    for contract in ("start_expected_review_workflow(client, journal, submission, reviews",
                      "NATIVE_JOURNAL_CALLBACK:process/review_process.py"):
         assert contract in text
     assert "journal.get_reviewer_pending_review_id()" not in text

@@ -8,20 +8,20 @@ JMLR does not override `action_editors_max_papers`. The pinned Journal default
 is 12 non-archived AE assignments, subject to individual quota overrides and
 native availability and active-paper eligibility checks. This is not an annual
 quota or an unlimited-load setting. Archiving completed assignments releases
-quota; a decision alone does not remove its assignment edge.
+quota; a decision alone does not remove the assignment.
 
 JMLR sets `ae_max_active_submissions: 4`. At batch preparation, an AE already
 handling four or more active submissions without an AE decision receives no
-ordinary batch capacity. This is an eligibility gate, not a four-paper lifetime
+ordinary batch capacity. This is an eligibility limit, not a four-paper lifetime
 quota or a restriction on direct EIC assignments. Reserved returning work counts
-toward this gate when computing capacity for ordinary papers; the returning
+toward this limit when computing capacity for ordinary papers; the returning
 assignments themselves retain the exception below.
 
 ### Returning resubmissions
 
 For a linked resubmission, the script reserves its previous AE when that AE is
 still on the roster, available, and conflict-free. This assignment bypasses the
-total-assignment quota and active-undecided-paper gate, not availability or
+total-assignment quota and active-undecided-paper limit, not availability or
 conflicts. Track is not a restriction. Current and archived prior-round
 assignment edges are consulted; multiple distinct previous AEs require manual
 resolution rather than an arbitrary choice.
@@ -75,6 +75,36 @@ EICs use the native AE assignment browser. Handling AEs use the native reviewer
 assignment page. Native controls enforce the current paper's permissions and
 assignment rules; JMLR adds no alternate picker or continuity bypass.
 
+The EIC assignment browser shows three indicators:
+
+| Where | What it means |
+| --- | --- |
+| **Assignments (1)** beside a paper | One AE is assigned to that paper. **Assignments (0)** means it is unassigned. |
+| **Assignment : 1** on an AE's row | This AE is assigned to the selected paper. The `1` is OpenReview's assignment weight, and the row is highlighted light green. |
+| **Assignments (2)** on an AE's row | That AE has assignments on two papers, counting the selected paper if assigned. |
+
+For example, if a paper has two AEs and you remove one, the paper count drops
+from **Assignments (2)** to **Assignments (1)**. The removed AE's total drops
+by one. If the remaining AE is also assigned to another paper, their row still
+shows **Assignments (2)**.
+
+Use one handling AE per paper. JMLR's batch matcher assigns one AE per paper.
+If an EIC assigns a second AE manually, both AEs have access through the paper's
+AE group. Each new assignment sets the paper's handling AE field.
+
+- **Incoming AE is unassigned.** Remove the outgoing AE, then assign the
+  incoming AE. The new assignment records them as handling AE.
+- **Both AEs are already assigned.** Removing the outgoing AE leaves the other
+  AE assigned. If the outgoing AE was recorded as handling AE, Journal clears
+  that field. If the field is empty, remove and re-add the incoming AE to record
+  them as handling AE.
+
+If the paper is at **Assigned AE**, removing the recorded handling AE returns
+it to **Assigning AE**. Verify the handling AE on the paper separately from
+**Assignments (1)** in the browser.
+OpenReview blocks removal once an AE decision has been posted.
+[Journal assignment callback](https://github.com/openreview/openreview-py/blob/0622c7ea5fe5d7bdfea8f98a0869a3dc6c6bb8cd/openreview/journal/process/ae_assignment_process.py#L28-L79)
+
 An AE assigned to a linked resubmission can read the previous submission,
-reviews, and decision. Reviewers are not automatically reused, and a former AE
-may retain access to the previous paper.
+reviews, and decision. The AE chooses reviewers for the new round. A former AE
+may retain access to the previous paper. [Assignment steps and exceptions for previous reviewers](actions/reviewer-assignment.md#reviewers-on-a-linked-resubmission)

@@ -1,6 +1,6 @@
 Hi {{{{fullname}}}},
 
-All reviews for {short_name} submission {submission_number}, "{submission_title}", are now available. Please rate the reviews and submit your decision within {decision_period_length} weeks, by {decision_duedate}.
+The expected number of reviews for {short_name} submission {submission_number}, "{submission_title}", is now available. Please rate the reviews and submit your decision within {decision_period_length} weeks, by {decision_duedate}.
 
 Open the paper and its Action Editor tasks here: {invitation_url}
 

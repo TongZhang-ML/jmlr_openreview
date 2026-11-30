@@ -28,7 +28,7 @@ enter the previous paper's OpenReview URL. See the
 [lifecycle](../workflow/lifecycle.md#submission-and-resubmission-rules).
 
 Use Revision for changes to an existing paper, Withdrawal before acceptance,
-and the native Retraction action after acceptance. Released reviews and decisions
+and the Retraction action after acceptance. Released reviews and decisions
 appear on the paper forum.
 
 After acceptance, complete Camera Ready Revision using the paper-specific JMLR

@@ -6,7 +6,7 @@ Please open the paper forum and use the Camera Ready Revision action:
 
 {{SITE_URL}}/forum?id={submission_id}
 
-Submit the final camera-ready material by {camera_ready_duedate}. The Action Editor will verify the camera-ready material before it is handed to the Production Editor.
+Submit the final camera-ready material within {camera_ready_period_length} weeks, by {camera_ready_duedate}. The Action Editor will verify the camera-ready material before it is handed to the Production Editor.
 
 Upload the final PDF and, if applicable, one supplementary PDF or ZIP file.
 

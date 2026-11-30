@@ -16,13 +16,13 @@ the configuration guides and checks.
 - [Contributing](workflow/contributing.md)
 - [Checks](workflow/checks.md)
 - [Paper operations: screening, desk rejection, matching, production, and archiving](workflow/operations.md)
-- [Action inventory](workflow/action-inventory.md)
+- [Workflow site map](workflow/site_map.md)
 - [Paper page role/stage matrix](workflow/paper-page-role-stage-matrix.md)
 
 ## site_config
 
 - [Source guide](site_config/overview.md)
-- [JMLR feature and file guide](site_config/architecture.md)
+- [Key differences from OpenReview Journal](site_config/architecture.md#key-differences-from-openreview-journal)
 
 ## Detailed Actions
 

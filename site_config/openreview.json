@@ -26,10 +26,10 @@
       ],
       "release_submission_after_acceptance": false,
       "author_anonymity": false,
-      "AE_anonymity": true,
+      "AE_anonymity": false,
       "reviewer_to_reviewer_anonymity": true,
       "issn": "NA",
-      "submission_license": "CC BY-SA 4.0",
+      "submission_license": "CC BY 4.0",
       "eic_submission_notification": false,
       "website_urls": {
         "editorial_board": "https://jmlr.org/editorial-board.html",

@@ -22,9 +22,9 @@ def apply_camera_ready_guidance(client, journal, submission, decision):
     )
     dates_block = fields['camera_ready_dates_block']
     pdf_field = revision.edit['note']['content']['pdf']
-    base_description = pdf_field.get('description', '').split(
-        '\n\nOfficial JMLR Author Guidelines:', 1
-    )[0].split('\n\nJMLR LaTeX metadata:', 1)[0]
+    base_description = current_description or ''
+    for heading in ('**Prepare your PDF**', 'Official JMLR Author Guidelines:', 'JMLR LaTeX metadata:'):
+        base_description = base_description.partition(f'\n\n{heading}')[0]
     pdf_field['description'] = build_author_camera_ready_description(
         base_description, author_guidelines_url, dates_block
     )

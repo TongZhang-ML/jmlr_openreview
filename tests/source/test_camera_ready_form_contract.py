@@ -104,7 +104,7 @@ def test_jmlr_schema_reuses_journal_processes_and_adds_only_guidance():
 
     assert "get_camera_ready_template_fields" in approval
     assert "camera_ready_author_guidelines" in approval
-    assert "JMLR LaTeX metadata" in approval
+    assert "Prepare your PDF" in approval
     assert "get_camera_ready_template_fields" in revision_adapter
     assert "Required LaTeX metadata block" in revision
     assert "Publication identifier is" in revision
@@ -122,7 +122,7 @@ def test_camera_ready_callbacks_consume_the_shared_identity_contract():
 
     assert "fields['camera_ready_dates_block']" in approval
     for field in (
-        "camera_ready_accepted_year",
+        "camera_ready_publication_year",
         "camera_ready_volume",
         "camera_ready_publication_id",
         "camera_ready_dates_block",

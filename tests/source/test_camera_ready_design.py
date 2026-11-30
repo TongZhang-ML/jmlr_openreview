@@ -36,26 +36,19 @@ def test_messages_link_to_forms_that_own_exact_paper_metadata():
     design = DOC.read_text(encoding="utf-8")
     compact = " ".join(design.split())
 
-    assert "jmlr_or.sty" in design
-    assert "sample_or.tex" in design
-    assert "\\jmlropenreviewdates{...}" in design
+    assert "jmlr2e.sty" in design
+    assert "sample.tex" in design
+    assert "\\jmlrheading{...}" in design
+    assert "\\editor{...}" in design
     assert "same JMLR format\ninstructions and configured Author Guidelines given to the author" in design
     assert "https://www.jmlr.org/format/authors-guide.html" in design
     assert "describe the general formatting rules for authors and Action Editors" in compact
-    assert "https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/jmlr_or.sty" in design
-    assert "https://raw.githubusercontent.com/JmlrOrg/jmlr-style-file/master/sample_or.tex" in design
-    assert (
-        "Camera Ready Revision form. It links the Guide, canonical style, "
-        "and canonical sample"
-    ) in compact
-    assert "Camera Ready Verification form repeats the exact dates" in compact
+    assert "https://www.jmlr.org/format/format.html#template-section" in design
+    assert "The form links to JMLR's Formatting Templates and Author Guidelines" in compact
+    assert "**Camera Ready Verification** gives the Action Editor the same dates" in compact
     assert "accepted-decision email, author upload form, Action Editor email" not in compact
-    assert (
-        "Where the general page differs from the paper-specific OpenReview "
-        "instructions, the paper form governs"
-        in compact
-    )
-    assert "does not render an Editor line" in design
+    assert "Follow the paper-specific instructions where they differ from the general guidelines" in compact
+    assert "renders the handling Action Editor’s name on the Editor line" in design
     assert "displays these values" in design
     assert "paper-specific JMLR\n  URL" in design
     assert (

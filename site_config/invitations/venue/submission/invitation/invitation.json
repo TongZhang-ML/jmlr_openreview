@@ -1,4 +1,7 @@
 {
   "preprocess": "{{PYTHON_SCRIPT_JSON:invitations/venue/submission/preprocess.py}}",
-  "postprocesses": [{"script": "{{PYTHON_SCRIPT_JSON:invitations/venue/submission/postprocess.py}}"}]
+  "postprocesses": [
+    {"script": "{{PYTHON_SCRIPT_JSON:invitations/venue/submission/postprocess.py}}"},
+    {"script": "{{PYTHON_SCRIPT_JSON:invitations/venue/submission/previous_reviewers.py}}"}
+  ]
 }

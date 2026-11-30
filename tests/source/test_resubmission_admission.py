@@ -51,7 +51,7 @@ class Journal:
 
 class Client:
     def __init__(self):
-        self.old = note('old', domain='JMLR', forum='old', number=12,
+        self.old = note('old', domain='JMLR', forum='old', number=12, invitations=['JMLR/-/Submission'],
             content=content(authorids=['~Author1'], venueid='JMLR/Rejected'))
         self.current = note('current', content=content(authorids=['~Author1']))
         self.decisions = [note('decision', forum='old', replyto='old',
@@ -87,7 +87,7 @@ def callback():
         'openreview.journal.Journal()',
         'openreview.journal.JournalRequest.get_journal(client, "local-request")')
     namespace = {'openreview': fake}
-    exec(native + '\n' + SOURCE.read_text(), namespace)
+    exec(native + '\n' + SOURCE.read_text() + '\n' + SOURCE.with_name('eligible_previous.py').read_text(), namespace)
     return namespace['process']
 
 
@@ -183,6 +183,14 @@ def test_fresh_submission_has_no_admission_queries(url):
     assert not client.queries
 
 
+@pytest.mark.parametrize('field, value', [('ddate', 1), ('invitations', ['JMLR/-/Other'])])
+def test_linked_root_must_be_an_active_submission(field, value):
+    client = Client()
+    setattr(client.old, field, value)
+    denied(client)
+    assert not client.queries
+
+
 def test_native_beyond_pdf_validation_is_preserved():
     request = edit(previous=None)
     request.note.content.update(content(submission_length=['Beyond PDF submission']))
@@ -217,7 +225,7 @@ def test_service_error_is_not_converted_to_permission():
 def test_sdk_note_fixture_pending_release_approval_and_deletion_sequence():
     """Run the composed native/JMLR validator over disposable SDK Note objects."""
     client = Client()
-    client.old = openreview.api.Note(id='old', domain='JMLR', forum='old', number=12,
+    client.old = openreview.api.Note(id='old', domain='JMLR', forum='old', number=12, invitations=['JMLR/-/Submission'],
         content=content(authorids=['~Author1'], venueid='JMLR/Rejected'))
     decision = openreview.api.Note(id='decision', forum='old', replyto='old',
         invitations=['JMLR/Paper12/-/Decision'],

@@ -6,7 +6,7 @@ guidance; administrators operate matching and production through scripts.
 
 ## Roles
 
-Each role guide owns its day-to-day instructions. The table summarizes who
+Each role guide gives the day-to-day instructions. The table summarizes who
 acts at each stage; use the linked guides for permissions and detailed actions.
 
 | Role | Main responsibilities | Instructions |
@@ -28,7 +28,7 @@ Neither operation requires a custom JMLR console.
 | --- | --- |
 | Submission | Authors submit a PDF, author profiles, and a native Track selection. Code URL, cover letter, and supplement are optional. After submission, authors may optionally recommend up to three AEs through a separate native page; assignment does not wait for recommendations. |
 | AE assignment | A maintainer prepares and runs native batch matching through the [matching script](assignment-pages.md#periodic-action-editor-batch). An EIC reviews the proposal and explicitly deploys it. |
-| Review | The handling AE uses native Review Approval and reviewer assignment. The target is three reviewers; JMLR makes Decision available after one active review. |
+| Review | The handling AE uses Review Approval and reviewer assignment. The [expected reviewer count](actions/reviewer-assignment.md#set-the-number-of-expected-reviewers) starts at three and can be changed for the paper. Decision opens after one active review. |
 | Decision | The AE chooses Accept as is, Accept with minor revision, or Reject. Automatic EIC approval remains configurable. See [Decision](actions/decision.md). |
 | Resubmission | Authors create a new submission and enter the native previous-submission URL. The batch script normally reserves the [previous AE](assignment-pages.md#returning-resubmissions); assignment shares the previous submission, reviews, and decision through Journal. |
 | Camera ready | Authors upload the final PDF and optional PDF-or-ZIP supplement. The AE verifies the JMLR formatting and publication metadata. |
@@ -56,9 +56,11 @@ Neither operation requires a custom JMLR console.
   or contact the EICs. Service failures must not be treated as permission.
 - This check cannot identify a previously rejected manuscript submitted without
   its previous-paper link. Authors must disclose prior JMLR submissions.
-- The new handling AE needs access to the previous manuscript, reviews, and
-  decision. Prior confidential fields, supplementary material, reviewer
-  identities, and automatic reviewer reuse are not JMLR requirements.
+- The new handling AE can read the previous manuscript, reviews, and decision.
+  If the preceding round has reviews on file, the private **Previous reviewers**
+  note identifies their reviewers. The AE decides whom to assign again. See
+  [reviewers on a linked resubmission](actions/reviewer-assignment.md#reviewers-on-a-linked-resubmission).
+  JMLR does not require access to other confidential fields or prior supplements.
 - JMLR accepts native Journal behavior for EIC visibility, linked-paper
   authorization, and access retained by an AE after reassignment.
 - Review is single blind: editor and reviewer access to author identity follows

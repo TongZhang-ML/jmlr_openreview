@@ -73,12 +73,12 @@ JOURNAL_HOOKS = MappingProxyType({
     ),
     "email_templates/author/decision_accept_as_is.txt": native_hook(
         "decision_accept_as_is_email_template_script", "Authors",
-        {"short_name", "submission_id", "submission_number", "submission_title", "camera_ready_duedate"},
+        {"short_name", "submission_id", "submission_number", "submission_title", "camera_ready_period_length", "camera_ready_duedate"},
         f"{UPSTREAM_BLOB}/openreview/journal/process/submission_decision_approval_process.py",
     ),
     "email_templates/author/decision_accept_revision.txt": native_hook(
         "decision_accept_revision_email_template_script", "Authors",
-        {"short_name", "submission_id", "submission_number", "submission_title", "camera_ready_duedate"},
+        {"short_name", "submission_id", "submission_number", "submission_title", "camera_ready_period_length", "camera_ready_duedate"},
         f"{UPSTREAM_BLOB}/openreview/journal/process/submission_decision_approval_process.py",
     ),
 })
@@ -201,7 +201,7 @@ def test_minor_revision_email_uses_camera_ready_and_ae_only_verification():
     assert "{{CAMERA_READY_AUTHOR_GUIDELINES_URL}}" in body
     assert "exact paper-specific" in lowered
     assert "camera ready revision form" in lowered
-    assert "\\jmlropenreviewdates" not in body
+    assert "\\jmlrheading" not in body
     assert "deanonym" not in lowered
     assert "code" not in lowered
     assert "video" not in lowered
@@ -220,7 +220,7 @@ def test_accept_as_is_email_uses_camera_ready_on_the_same_paper():
     assert "{{CAMERA_READY_AUTHOR_GUIDELINES_URL}}" in body
     assert "exact paper-specific" in lowered
     assert "camera ready revision form" in lowered
-    assert "\\jmlropenreviewdates" not in body
+    assert "\\jmlrheading" not in body
     assert "deanonym" not in lowered
     assert "code" not in lowered
     assert "video" not in lowered
@@ -237,7 +237,7 @@ def test_ae_camera_ready_email_uses_official_comment_for_corrections():
     assert "{{CAMERA_READY_AUTHOR_GUIDELINES_URL}}" in body
     assert "exact paper-specific" in lowered
     assert "verification form" in lowered
-    assert "\\jmlropenreviewdates" not in body
+    assert "\\jmlrheading" not in body
     assert "request a camera-ready revision through the verification form" not in lowered
 
 

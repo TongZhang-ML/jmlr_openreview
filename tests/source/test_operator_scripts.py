@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import openreview
 import pytest
+from requests.exceptions import HTTPError
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -667,6 +668,37 @@ def test_native_pool_drift_blocks_execution_and_deployment(run, action):
     assert not client.assignments
     if action == 'run':
         assert not any(kind == 'matcher' for kind, _ in client.writes)
+
+
+def test_failed_matcher_response_keeps_existing_configuration_inspectable(run, monkeypatch):
+    client, journal, path = run
+    matching.prepare(client, journal, path, 'weekly', confirm=True)
+
+    def fail_after_queueing(*args, **kwargs):
+        response = client.start_match(*args, **kwargs)
+        client.configs[0].content['status'] = {'value': 'Queued'}
+
+        def raise_for_status():
+            raise HTTPError('500 Server Error')
+
+        response.raise_for_status = raise_for_status
+        return response
+
+    monkeypatch.setattr(client.session, 'post', fail_after_queueing)
+    with pytest.raises(RuntimeError, match='configuration config.*Run inspect') as exc:
+        matching.operate(client, journal, path, 'run', confirm=True)
+    assert isinstance(exc.value.__cause__, HTTPError)
+
+    report = matching.operate(client, journal, path, 'inspect')
+    assert report['status'] == 'Queued'
+    assert report['phase'] == 'running'
+    assert not report['deployable']
+    with pytest.raises(ValueError, match='prepared, Initialized'):
+        matching.operate(client, journal, path, 'run', confirm=True)
+    assert sum(kind == 'matcher' for kind, _ in client.writes) == 1
+
+    client.configs[0].content['error_message'] = {'value': 'Matcher worker failed'}
+    assert matching.operate(client, journal, path, 'inspect')['error_message'] == 'Matcher worker failed'
 
 
 def test_legacy_ordinary_record_still_inspects_and_deploys(run):

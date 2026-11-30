@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OPENREVIEW_PY = Path(os.environ.get("JMLR_OPENREVIEW_PY_ROOT", ROOT.parent / "openreview-py")).resolve()
 JOURNAL_ROOT = OPENREVIEW_PY / "openreview" / "journal"
 PROCESS = ROOT / "site_config/invitations/venue/review/content_process_functions/process.py"
+TARGET = ROOT / "site_config/python_scripts/invitations/venue/reviewer_target/common.py"
 
 
 class NotFound(Exception):
@@ -32,6 +33,8 @@ class FakeBuilder:
 
 class FakeJournal:
     def __init__(self):
+        self.venue_id = "JMLR"
+        self.under_review_venue_id = "JMLR/Under_Review"
         self.invitation_builder = FakeBuilder()
         self.notifications = 0
         self.releases = []
@@ -42,8 +45,8 @@ class FakeJournal:
     def get_reviewer_pending_review_id(self):
         return "JMLR/Reviewers/-/Pending_Reviews"
 
-    def get_reviewer_assignment_id(self):
-        return "JMLR/Reviewers/-/Assignment"
+    def get_reviewer_assignment_id(self, number=None):
+        return f"JMLR/Paper{number}/Reviewers/-/Assignment" if number else "JMLR/Reviewers/-/Assignment"
 
     def get_reviewer_assignment_acknowledgement_id(self, number, reviewer_id):
         return f"JMLR/Paper{number}/Reviewer/{reviewer_id}/Acknowledgement"
@@ -69,14 +72,20 @@ class FakeJournal:
     def get_decision_period_length(self):
         return 2
 
+    def get_meta_invitation_id(self):
+        return "meta"
+
 
 class FakeClient:
     def __init__(self, *, first_edit=True, deleted=False, review_count=1):
         self.review = SimpleNamespace(
-            id="review-1", forum="forum-1", signatures=["anon-reviewer"],
+            id="review-1", tcdate=review_count, forum="forum-1", signatures=["anon-reviewer"],
             invitations=[], ddate=1 if deleted else None,
         )
-        self.submission = SimpleNamespace(id="forum-1", number=1)
+        self.submission = SimpleNamespace(
+            id="forum-1", forum="forum-1", number=1, domain="JMLR", ddate=None,
+            content={"venueid": {"value": "JMLR/Under_Review"}},
+        )
         self.first_edit = SimpleNamespace(id="edit-1")
         self.current_edit = self.first_edit if first_edit else SimpleNamespace(id="edit-2")
         self.pending = SimpleNamespace(weight=7)
@@ -94,12 +103,14 @@ class FakeClient:
         if review_count == 3:
             self.reviews["forum-1"] = [
                 self.review,
-                SimpleNamespace(ddate=None, signatures=["anon-reviewer-2"]),
-                SimpleNamespace(ddate=None, signatures=["anon-reviewer-3"]),
+                SimpleNamespace(id="review-2", tcdate=1, ddate=None, signatures=["anon-reviewer-2"]),
+                SimpleNamespace(id="review-3", tcdate=2, ddate=None, signatures=["anon-reviewer-3"]),
             ]
             self.groups["anon-reviewer-2"] = SimpleNamespace(members=["~Reviewer2"])
             self.groups["anon-reviewer-3"] = SimpleNamespace(members=["~Reviewer3"])
         self.posted_weights = []
+        self.release_requests = []
+        self.release_task = None
 
     def get_note(self, note_id):
         return self.review if note_id == self.review.id else self.submission
@@ -112,7 +123,9 @@ class FakeClient:
             return [self.pending]
         return self.assignments
 
-    def get_notes(self, forum=None, invitation=None):
+    def get_notes(self, forum=None, invitation=None, limit=None):
+        if invitation and invitation.endswith(('/Number_of_Expected_Reviewers', '/Decision')):
+            return []
         return list(self.reviews.get(forum, []))
 
     def get_note_edits(self, **_kwargs):
@@ -121,8 +134,17 @@ class FakeClient:
     def post_edge(self, edge):
         self.posted_weights.append(edge.weight)
 
-    def get_invitation(self, _invitation_id):
+    def get_invitation(self, invitation_id):
+        if self.release_task and self.release_task.id == invitation_id:
+            return self.release_task
         raise NotFound({"name": "NotFoundError", "status": 404})
+
+    def post_invitation_edit(self, **kwargs):
+        self.release_task = kwargs["invitation"]
+
+    def post_note_edit(self, **kwargs):
+        assert kwargs["invitation"] == self.release_task.id
+        self.release_requests.append(kwargs["note"].forum)
 
 
 def load_process(journal, native_calls, narrow_calls=None):
@@ -142,11 +164,9 @@ def load_process(journal, native_calls, narrow_calls=None):
         journal.invitation_builder.expire_invitation(
             journal.get_reviewer_assignment_acknowledgement_id(1, "~Reviewer1")
         )
-        reviews = client.get_notes(forum=review.forum, invitation=edit.invitation)
-        if len(reviews) == journal.get_number_of_reviewers():
-            journal.release_reviews_process(client.submission)
 
     fake_openreview = SimpleNamespace(
+        api=SimpleNamespace(Invitation=SimpleNamespace, Note=SimpleNamespace),
         journal=SimpleNamespace(
             JournalRequest=SimpleNamespace(get_journal=lambda *_args: journal)
         ),
@@ -160,6 +180,8 @@ def load_process(journal, native_calls, narrow_calls=None):
             narrow_calls.append(submission) if narrow_calls is not None else None
         ),
     }
+    exec(TARGET.read_text(encoding="utf-8"), namespace)
+    exec(TARGET.with_name("review_workflow.py").read_text(encoding="utf-8"), namespace)
     exec(PROCESS.read_text(encoding="utf-8"), namespace)
     return namespace["process"]
 
@@ -212,8 +234,10 @@ def test_edit_or_delete_keeps_native_counter_behavior():
 
 
 def test_third_review_preserves_native_peer_release():
-    journal, _client, _native_calls, narrow_calls = run_case(review_count=3)
-    assert journal.releases == ["forum-1"]
+    journal, client, _native_calls, narrow_calls = run_case(review_count=3)
+    assert client.release_requests == ["forum-1"]
+    assert client.release_task.maxReplies == 1
+    assert journal.releases == []
     assert journal.invitation_builder.decisions == ["forum-1"]
 
 

@@ -71,6 +71,14 @@ class Client:
         self.posts = []
         self.posted_edits = []
 
+    def get_group(self, group_id):
+        assert group_id == "JMLR/Paper7/Action_Editors"
+        return SimpleNamespace(members=["~Handling_Editor1"])
+
+    def get_profile(self, profile_id):
+        assert profile_id == "~Handling_Editor1"
+        return SimpleNamespace(content={"names": [{"fullname": "Handling Editor"}]})
+
     def get_invitations(self, **_kwargs):
         return []
 
@@ -142,8 +150,11 @@ def invoke(client):
 
 
 @pytest.mark.parametrize("recommendation", ("Accept as is", "Accept with minor revision"))
-def test_manual_acceptance_applies_jmlr_guidance_once(recommendation):
+@pytest.mark.parametrize("old_guidance", ("", "\n\nOfficial JMLR Author Guidelines:\nPrevious guidance."))
+def test_manual_acceptance_applies_jmlr_guidance_once(recommendation, old_guidance):
     client = Client(recommendation=recommendation)
+    pdf = client.camera.edit["note"]["content"]["pdf"]
+    pdf["description"] = pdf.get("description", "") + old_guidance
 
     invoke(client)
     invoke(client)
@@ -151,8 +162,10 @@ def test_manual_acceptance_applies_jmlr_guidance_once(recommendation):
     assert len(client.posts) == 1
     content = client.camera.edit["note"]["content"]
     assert "track_id" not in content
-    assert "JMLR LaTeX metadata" in content["pdf"]["description"]
+    assert r"\editor{Handling Editor}" in content["pdf"]["description"]
+    assert "**Prepare your PDF**" in content["pdf"]["description"]
     assert "Official JMLR Author Guidelines" in content["pdf"]["description"]
+    assert "Previous guidance." not in content["pdf"]["description"]
 
 
 @pytest.mark.parametrize(

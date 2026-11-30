@@ -1,53 +1,47 @@
 # Publication
 
-Camera-ready verification creates the final restricted OpenReview record.
-Production Editors use a script to download accepted papers and publish them on
-the JMLR website manually.
+After the Action Editor approves the camera-ready files, the paper stays private
+on OpenReview. A Production Editor (PE) downloads the files and publishes the
+paper on the JMLR website.
 
 ## Access and metadata
 
-- Every accepted root and its PDF and supplementary-material fields allow the
-  venue, EICs, the paper's assigned AE, its authors, and Production Editors.
-  This also applies to an empty supplementary-material field.
-- These roles retain access after an EIC Revision, including when the supplement
-  remains empty. Reader lists may be normalized without changing that access or
-  granting access to unrelated users. Other manuscript content stays unchanged.
-- The paper's assigned reviewers may retain access, but their access is not
-  required. Unrelated reviewers must not gain access.
-- Acceptance writes one private, venue-owned `Publication_Metadata` edge with
-  the dates, publication identifier, and expected website URL. EICs and PEs can
-  read it. This lets PEs export metadata without access to editorial decisions.
-- Files remain on the accepted root. The export downloads those current files
-  rather than copying attachments into another OpenReview record.
-- PEs use their own account credentials. EIC credentials are not required.
+The venue, Editors-in-Chief (EICs), the assigned AE, the authors, and PEs can
+read the accepted submission, its PDF, and its supplement field, even when
+that field is empty. These permissions continue after an EIC revision.
+OpenReview may update the reader lists while preserving access. The paper’s
+assigned reviewers may retain access. Unrelated reviewers have none.
+
+At acceptance, OpenReview creates one private, venue-owned record called a
+`Publication_Metadata` edge. It holds the dates, publication ID, and expected
+website URL. EICs and PEs can read it. PEs use their own account credentials to export
+these details without access to editorial decisions.
 
 ## Production script
 
-[Script operations](../operations.md#production-editors) explains
-`scripts/papers.py production list` and `download`. List shows accepted papers.
-Optional `--since` and `--until` dates filter by native final acceptance time
-(`pdate`, set at camera-ready verification), rather than submission or revision
-time. Dates are UTC; since is inclusive and until is exclusive. The list includes
-`accepted_at`. A filtered list rejects a record missing that timestamp so it
-cannot silently omit an undated paper.
-Download saves the final PDF, an optional supplement, and `publication.json`
-in a new local paper directory. Existing exports are not overwritten.
+Use `scripts/papers.py production list` to find accepted papers. Both published
+and unpublished papers can appear. There is no custom PE console or Ready/Published state
+in OpenReview. PEs track publication on the JMLR website.
 
-There is no custom PE console or Ready/Published state. PEs track website
-completion in their existing production process. Listing an accepted paper
-does not assert that it remains unpublished.
+The list reports `accepted_at`, the time OpenReview recorded final acceptance
+at camera-ready verification (`pdate`). To filter by that time, use `--since`
+for the first UTC day to include and `--until` for the first UTC day to
+exclude. If a paper lacks the timestamp, the filtered command reports an error.
+
+Use `download` to save the current final PDF, optional supplement, and
+`publication.json` from the accepted submission into a new local directory.
+Each export preserves earlier downloads. See the [command examples](../operations.md#production-editors).
 
 ## Camera-ready reminders
 
-The native camera-ready tasks schedule reminders 1, 7 and 30 days after their
-due date. Late invitees are checked before sending. Revision
-reminders go to those authors; verification reminders go to the paper's assigned
-AE group, not the EIC group. These action reminders remain enabled independently
-of the routine EIC FYI opt-outs.
+OpenReview schedules reminders for 1, 7, and 30 days after a task’s due date.
+It checks for late invitees before sending. Authors receive reminders to
+submit the final files. The assigned AE group receives reminders to verify
+them. EIC preferences for routine notifications do not affect these reminders.
 
 ## Retraction and later changes
 
-Each export checks that the root is still accepted. Retracted papers are
-excluded from new lists and exports. Existing local downloads are historical
-copies; an EIC contacts PEs manually about retractions or later EIC revisions
-that require website changes.
+The script checks that each paper is still accepted before downloading it.
+Retraction removes a paper from future lists and downloads. Earlier downloads
+remain on disk. An EIC contacts the PEs directly when a retraction or later
+revision requires a change on the website.

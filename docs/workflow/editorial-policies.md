@@ -1,7 +1,7 @@
 # Editorial Policies
 
-The [lifecycle](lifecycle.md) owns submission and resubmission behavior;
-[assignments](assignment-pages.md) owns matching and assignment operation.
+The [lifecycle](lifecycle.md) covers submission and resubmission behavior;
+[assignments](assignment-pages.md) covers matching and assignment operation.
 
 ## Editorial decisions
 
@@ -10,9 +10,12 @@ decision validation is retained, with `TMLR criteria` localized to `JMLR criteri
 by the Decision preprocessor. Source tests compare allowed/denied decisions
 with the pinned native validator; deployment verifies the rendered callback.
 
-The target remains three reviewers. Decision is available after one active
-review for every track and round. Accept with minor revision uses camera-ready
-corrections verified by the AE without another reviewer round.
+The expected reviewer count starts at three. The assigned AE or an EIC can
+choose one, two, or three before a decision. Decision opens after one active
+review in every track and round. [Set the expected reviewer count](actions/reviewer-assignment.md#set-the-number-of-expected-reviewers)
+
+For **Accept with minor revision**, the AE verifies the corrections during
+camera-ready preparation.
 
 An AE permits a new linked submission by checking
 `resubmission_of_major_revision` on a rejection. The

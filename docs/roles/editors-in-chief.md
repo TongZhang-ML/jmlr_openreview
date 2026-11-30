@@ -11,31 +11,27 @@ not EIC access. Recusals and explicit access exclusions still apply.
 
 ## Routine work
 
-Some tasks use the console; others use scripts. Use this table to find the
-instructions for each task:
-
 | Task | Where and what to do |
 | --- | --- |
 | Screen unassigned papers | Use `papers.py screening` to download papers for local review. Use `papers.py deskreject` to preview and confirm reviewed rejections; see [screening](../workflow/operations.md#screening). |
-| Recruit or manage editors and reviewers | Use the console's recruitment link and native role controls. See [role recruitment](../workflow/role-recruitment.md). |
-| Set an AE's track | Use the native Track edge browser; see [AE tracks](../workflow/action-editor-eligibility.md). |
+| Recruit or manage editors and reviewers | Use the console's recruitment link and role controls. See [role recruitment](../workflow/role-recruitment.md). |
+| Set an AE's track | Use the Track browser; see [AE tracks](../workflow/action-editor-eligibility.md). |
 | Assign or replace one AE | Open **Modify Action Editor Assignments** in the console. See [individual assignments](../workflow/assignment-pages.md#individual-assignments). |
-| Assign a batch | Ensure score setup is complete for ordinary matching; returning resubmissions use the [prior-AE path](../workflow/assignment-pages.md#returning-resubmissions). Use the [matching script](../workflow/operations.md#action-editor-matching): prepare, run, inspect the proposal, then explicitly deploy. Preparing or running does not assign papers. |
+| Assign a batch | Set up scores for ordinary matching. For resubmissions, check whether the [previous AE can return](../workflow/assignment-pages.md#returning-resubmissions). Prepare the batch, run matching, and inspect the proposal. Papers are assigned when you deploy. See the [matching commands](../workflow/operations.md#action-editor-matching). |
 | Review approval requests | Check **Pending Tasks** and open the relevant paper. See [decisions](../workflow/actions/decision.md) and [retractions](../workflow/actions/retraction.md). |
 | Annual assignment refresh | Review and archive completed assignments to release capacity; unfinished papers carry over. See [annual assignment refresh](#annual-assignment-refresh). |
 | Hand accepted papers to production | PEs use the [production script](../workflow/operations.md#production-editors); publication remains in the website workflow. |
 
 JMLR's automatic desk-rejection and decision approval settings remain enabled
-by default. Disabling them restores the native approval tasks.
+by default. Disabling them restores the manual approval tasks.
 
-EICs contact Production Editors manually about post-acceptance revisions and
-retractions.
+Contact the Production Editors directly when a revision or retraction affects an accepted paper.
 
 ## Annual assignment refresh
 
 EICs are responsible for the annual assignment refresh; individual AEs do not
 need to archive their own assignments. Archiving completed assignments frees
-capacity under the [native load quota](../workflow/assignment-pages.md).
+capacity under the [load quota](../workflow/assignment-pages.md).
 
 Use the [AE annual planning target](action-editors.md) when balancing work
 across the board. It guides assignments; the system does not enforce an annual

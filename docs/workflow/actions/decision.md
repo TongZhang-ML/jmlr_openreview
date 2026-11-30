@@ -18,11 +18,19 @@ normal workflow, with a saved preview and explicit confirmation.
 | No Action Editor has been assigned | EIC | `Desk Rejection` records brief reasons and ends the submission. No second approval is required. |
 | An Action Editor has just been assigned | Handling AE | Review Approval offers `Appropriate for Review` or `Desk Reject`. The first starts reviewer assignment. The second sends the recommendation for EIC approval. |
 
+Before an AE is assigned, a desk rejection comes from the Editors-in-Chief.
+If an assigned AE recommends desk rejection and it is approved, authors see
+the reasons under the paper’s anonymous AE signature. Replies to either
+decision email go to the journal. The handling AE stays anonymous to authors
+throughout screening. When a paper enters review, its authors
+can see the handling AE's name. Other AEs gain access only through a paper
+assignment, including the [returning resubmission workflow](../assignment-pages.md#returning-resubmissions).
+
 Automatic desk-rejection approval is enabled by default. When it is disabled,
 an EIC approves or declines the AE recommendation from Pending Tasks. Declining
 returns the paper to the normal review path. Authors receive the standard
 `Review Approval edited` notice that the submission is appropriate for review,
-but not a terminal decision message or the handling AE's real identity.
+and can see the handling AE's name as on any other paper entering review.
 
 Review Approval asks AEs to consider JMLR's submission requirements, scope and
 suitability for review. Its guidance must not list lack of anonymization as a
@@ -33,8 +41,9 @@ desk-rejection reason: JMLR uses [single-blind review](../lifecycle.md#submissio
 The Decision form becomes available after one submitted active review, for
 both first submissions and linked resubmissions.
 
-Reviewer assignment still aims for three reviewers. The handling AE or an EIC
-may submit the Decision when the paper state allows it.
+The handling AE or an EIC may submit the Decision when the paper state allows
+it. The [expected reviewer count](reviewer-assignment.md#set-the-number-of-expected-reviewers)
+starts at three and can be adjusted for the paper.
 
 | Outcome | What authors can do next |
 | --- | --- |
@@ -60,8 +69,6 @@ the native posted notice.
 Approval sends the assigned Action Editor a `Decision approved` notice. Because JMLR keeps paper
 records private, that notice says the decision is available to the paper's
 authors and assigned reviewers; it must never say that the decision is public.
-Neither notice broadens paper access or identifies the handling Action Editor
-to authors.
 
 ## After acceptance
 
@@ -69,7 +76,5 @@ Authors see the active Camera Ready Revision action and its deadline. The paper
 remains marked `Decision pending for JMLR` until Camera Ready Verification
 creates the final restricted OpenReview record.
 
-Reviewer ratings follow Journal's native eligibility rules. A Decision after
-one review does not itself enable Rating: the normal rating stage starts when
-the configured reviewer target is reached. Ratings are internal editorial
-information and do not change the author-facing decision.
+The [automatic peer release and rating workflow](review.md#after-a-review-is-submitted)
+uses the paper's expected reviewer count. Ratings are internal editorial information.

@@ -8,6 +8,7 @@ from pathlib import Path
 import time
 
 import openreview
+from requests.exceptions import RequestException
 
 from .auth import AUTH_HELP, connect, save_record, value
 from .access import require_role
@@ -301,6 +302,8 @@ def operate(client, journal, path, action, *, confirm=False):
         report = {'config_id': config.id if config else None, 'status': status, 'phase': record['phase'],
                   'assignments': pairs, 'returning_assignments': record.get('returning_assignments', []),
                   'deployable': False}
+        if config and (matcher_error := value(config, 'error_message')):
+            report['error_message'] = matcher_error
         record.pop('inspected_proposal', None)
         if status == 'Complete' and record['phase'] in ('prepared', 'running'):
             try:
@@ -325,9 +328,15 @@ def operate(client, journal, path, action, *, confirm=False):
         record['phase'] = 'running'
         save_record(path, record)
         if config:
-            response = client.session.post(client.baseurl + '/match', headers=client.headers,
-                                           json={'configNoteId': config.id}, timeout=30)
-            response.raise_for_status()
+            try:
+                response = client.session.post(client.baseurl + '/match', headers=client.headers,
+                                               json={'configNoteId': config.id}, timeout=30)
+                response.raise_for_status()
+            except RequestException as error:
+                raise RuntimeError(
+                    f'Matcher request failed for OpenReview configuration {config.id}. '
+                    'Run inspect with the same record before starting another batch.'
+                ) from error
     elif action == 'deploy':
         if status != 'Complete' or record['phase'] not in ('prepared', 'running'):
             raise ValueError('Deploy requires Complete status and an undeployed run.')
