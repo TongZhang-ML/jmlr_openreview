@@ -47,10 +47,11 @@ def test_reviewer_recruitment_default_has_no_program_chair_language():
     body = template("reviewer_recruitment.txt")
 
     assert "Dear {{fullname}}" in body
-    assert "the JMLR Editors-in-Chief" in body
     assert "Journal of Machine Learning Research" in body
     assert "{{accept_url}}" in body
     assert "{{decline_url}}" in body
+    assert "{{SITE_URL}}/login" in body
+    assert "{{SITE_URL}}/signup" in body
     assert "The JMLR Editors-in-Chief" in body
     lowered = body.lower()
     assert "program chair" not in lowered

@@ -1,28 +1,24 @@
 Dear {{fullname}},
 
-You have been invited by the JMLR Editors-in-Chief to serve as a reviewer for the Journal of Machine Learning Research (JMLR), in recognition of your expertise and contributions to machine learning research.
+We’d like to invite you to join the reviewer pool for the Journal of Machine Learning Research (JMLR). Your expertise in machine learning would help us evaluate new research and give authors constructive feedback.
 
-Serving as a JMLR reviewer is an important service to the community. Reviewers evaluate assigned submissions and provide timely, constructive reports through OpenReview.
+We normally assign one paper at a time. If a paper you reviewed comes back as a linked resubmission, we may ask you to review it while another review is pending. You can set your availability in OpenReview.
 
-If you are willing to serve as a JMLR reviewer, please accept below.
+Each year, JMLR names Expert Reviewers to recognize outstanding contributions to peer review.
 
-Accepting this invitation requires signing in to OpenReview. If you already have an OpenReview account, please log in before opening the Accept link:
+If you’re willing to serve, please sign in to OpenReview and accept before the invitation expires.
 
+Sign in to OpenReview
 {{SITE_URL}}/login
 
-If you do not yet have an OpenReview account, please create one, then log in and open the Accept link:
-
+Create an OpenReview account if you need one
 {{SITE_URL}}/signup
 
-Accept:
+Accept the invitation
 {{accept_url}}
 
-If you prefer not to serve as a reviewer at this time, you may decline below.
-
-Decline:
+Decline the invitation
 {{decline_url}}
-
-Please respond before the invitation link expires.
 
 Thank you for considering this invitation.
 
