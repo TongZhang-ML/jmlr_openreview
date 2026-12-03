@@ -94,8 +94,8 @@ Check the footer URL against the one shown in the verification form. It points
 to the paper’s JMLR page at `/papers/v<volume>/<paper_id>.html`. The optional
 project or repository URL serves a different purpose.
 
-Regular, OSS, and Award papers use these same PDF format and verification
-rules. OSS does not add an MLOSS label to the PDF. Requirements on the
+The same PDF format and verification rules apply across tracks. OSS does not
+add an MLOSS label to the PDF. Requirements on the
 external MLOSS website for a repository or source archive are legacy website
 instructions and do not make either the structured `code` URL or supplement
 mandatory in OpenReview.

@@ -51,7 +51,7 @@ def test_tracks_use_native_journal_settings():
     defaults = SETTINGS["defaults"]
     assert "tracks" not in defaults
     request = defaults["request_form"]
-    assert request["tracks"] == ["Regular", "OSS", "Award"]
+    assert request["tracks"] == ["Regular", "OSS"]
     assert request["submission_visibility"] == "assigned_action_editor"
     assert request["skip_ac_recommendation"] is False
     assert "track_id" not in request["submission_additional_fields"]

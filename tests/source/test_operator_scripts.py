@@ -193,7 +193,7 @@ class Journal:
         return 'assigned_action_editor'
 
     def get_tracks(self):
-        return ['Regular', 'OSS', 'Award']
+        return ['Regular', 'OSS']
 
     def get_action_editors_id(self, number=None):
         return f'JMLR/Paper{number}/Action_Editors' if number else 'JMLR/Action_Editors'

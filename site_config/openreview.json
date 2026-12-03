@@ -21,8 +21,7 @@
       "submission_visibility": "assigned_action_editor",
       "tracks": [
         "Regular",
-        "OSS",
-        "Award"
+        "OSS"
       ],
       "release_submission_after_acceptance": false,
       "author_anonymity": false,

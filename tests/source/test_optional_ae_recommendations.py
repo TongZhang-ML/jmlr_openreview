@@ -72,7 +72,7 @@ def env(monkeypatch):
     journal = openreview.journal.Journal(
         client, 'JMLR', 'not-a-secret', 'editors@example.invalid',
         'Journal of Machine Learning Research', 'JMLR', website='jmlr.org',
-        settings={'skip_ac_recommendation': False, 'tracks': ['Regular', 'OSS', 'Award']})
+        settings={'skip_ac_recommendation': False, 'tracks': ['Regular', 'OSS']})
     monkeypatch.setattr(openreview.journal.JournalRequest, 'get_journal', lambda *_: journal)
     post = load(SCRIPTS / 'submission/postprocess.py')
     exec((SCRIPTS / 'native_setup_wait.py').read_text(), post)

@@ -45,7 +45,7 @@ def test_native_submission_builder_accepts_string_tracks_and_public_fields(journ
     assert len(saved) == 1
     fields = saved[0].edit['note']['content']
     track = fields['track']['value']['param']
-    assert track['enum'] == ['Regular', 'OSS', 'Award']
+    assert track['enum'] == ['Regular', 'OSS']
     assert track['default'] == 'Regular'
     assert not track.get('optional', False)
     assert 'track_id' not in fields

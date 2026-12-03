@@ -37,7 +37,7 @@ Neither operation requires a custom JMLR console.
 ## Submission and resubmission rules
 
 - All authors must have OpenReview profiles and appear in the author list.
-- Native `track` classifies submissions as Regular, OSS, or Award. Tracks are
+- Native `track` classifies new submissions as Regular or OSS. Tracks are
   configured in Journal settings; each AE has one track. There is no dynamic
   open/close registry or Previous track choice.
 - A resubmission uses New Submission and
